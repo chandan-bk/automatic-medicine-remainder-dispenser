@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Bell, Pill } from "lucide-react";
 import { useMedications } from "@/lib/med-store";
 import { MedCard } from "@/components/MedCard";
@@ -36,9 +35,7 @@ function Index() {
       </div>
 
       {/* Adherence Card */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
+      <div
         className="mt-5 flex items-center gap-4 rounded-3xl p-5 text-primary-foreground"
         style={{ background: "var(--gradient-hero)", boxShadow: "var(--shadow-elevated)" }}
       >
@@ -55,7 +52,7 @@ function Index() {
           </div>
         </div>
         <img src={heroPill} alt="Medicine reminder mascot" width={72} height={72} className="shrink-0 opacity-80" />
-      </motion.div>
+      </div>
 
       {/* Filters */}
       <div className="mt-6">

@@ -1,6 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { ArrowLeft, Pill, Clock, FileText, Hash } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useMedications } from "@/lib/med-store";
@@ -47,7 +46,7 @@ function AddMedication() {
         <h1 className="text-lg font-bold text-foreground">Add Medication</h1>
       </div>
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mt-6 flex flex-col gap-4">
+      <div className="mt-6 flex flex-col gap-4">
         {/* Name */}
         <div>
           <label className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
@@ -143,7 +142,7 @@ function AddMedication() {
         <Button onClick={handleSubmit} className="mt-2 h-12 rounded-xl text-sm font-semibold">
           Add Medication
         </Button>
-      </motion.div>
+      </div>
     </div>
   );
 }

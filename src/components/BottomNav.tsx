@@ -1,6 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { Home, Plus, History, User } from "lucide-react";
-import { motion } from "framer-motion";
 
 const navItems = [
   { to: "/", icon: Home, label: "Home" },
@@ -25,11 +24,7 @@ export function BottomNav() {
               className="relative flex flex-col items-center gap-0.5 px-4 py-1.5"
             >
               {isActive && (
-                <motion.div
-                  layoutId="nav-indicator"
-                  className="absolute -top-0.5 h-0.5 w-8 rounded-full bg-primary"
-                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
-                />
+                <div className="absolute -top-0.5 h-0.5 w-8 rounded-full bg-primary" />
               )}
               <Icon
                 size={22}
