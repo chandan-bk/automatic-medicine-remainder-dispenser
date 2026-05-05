@@ -1,5 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "framer-motion";
 import { User, Phone, Heart, Shield, ChevronRight, Bluetooth, Wifi } from "lucide-react";
 
 export const Route = createFileRoute("/profile")({
@@ -34,11 +33,7 @@ function ProfilePage() {
   return (
     <div className="px-5 pb-24 pt-6">
       {/* Avatar */}
-      <motion.div
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="flex flex-col items-center"
-      >
+      <div className="flex flex-col items-center">
         <div
           className="flex h-20 w-20 items-center justify-center rounded-full bg-primary"
           style={{ boxShadow: "var(--shadow-elevated)" }}
@@ -47,15 +42,12 @@ function ProfilePage() {
         </div>
         <h1 className="mt-3 text-lg font-bold text-foreground">Patient</h1>
         <p className="text-xs text-muted-foreground">Spark Engine MedMinder</p>
-      </motion.div>
+      </div>
 
       {/* Menus */}
       {menuSections.map((section, si) => (
-        <motion.div
+        <div
           key={section.title}
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 + si * 0.1 }}
           className="mt-6"
         >
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
@@ -83,7 +75,7 @@ function ProfilePage() {
               );
             })}
           </div>
-        </motion.div>
+        </div>
       ))}
     </div>
   );
