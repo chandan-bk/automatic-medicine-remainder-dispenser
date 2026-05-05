@@ -1,5 +1,3 @@
-import { motion } from "framer-motion";
-
 interface Props {
   taken: number;
   total: number;
@@ -19,16 +17,14 @@ export function AdherenceRing({ taken, total }: Props) {
           stroke="var(--border)"
           strokeWidth="8"
         />
-        <motion.circle
+        <circle
           cx="50" cy="50" r="40"
           fill="none"
           stroke="var(--primary)"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
-          initial={{ strokeDashoffset: circumference }}
-          animate={{ strokeDashoffset: offset }}
-          transition={{ duration: 1, ease: "easeOut" }}
+          strokeDashoffset={offset}
           transform="rotate(-90 50 50)"
         />
       </svg>

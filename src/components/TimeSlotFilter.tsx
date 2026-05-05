@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Sun, CloudSun, Sunset, Moon } from "lucide-react";
 import type { TimeSlot } from "@/lib/med-store";
 
@@ -26,17 +25,10 @@ export function TimeSlotFilter({ active, onChange }: Props) {
             key={s.key}
             onClick={() => onChange(s.key)}
             className={`relative flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition-colors whitespace-nowrap ${
-              isActive ? "text-primary-foreground" : "text-muted-foreground bg-muted"
+              isActive ? "text-primary-foreground bg-primary" : "text-muted-foreground bg-muted"
             }`}
           >
-            {isActive && (
-              <motion.div
-                layoutId="slot-bg"
-                className="absolute inset-0 rounded-full bg-primary"
-                transition={{ type: "spring", stiffness: 400, damping: 30 }}
-              />
-            )}
-            <span className="relative z-10 flex items-center gap-1.5">
+            <span className="flex items-center gap-1.5">
               <Icon size={14} />
               {s.label}
             </span>

@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Check, Clock, Pill } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
 
@@ -10,10 +9,7 @@ interface MedCardProps {
 
 export function MedCard({ med, onToggle, index }: MedCardProps) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.08, duration: 0.35 }}
+    <div
       className={`flex items-center gap-3 rounded-2xl bg-card p-4 transition-all ${
         med.taken ? "opacity-60" : ""
       }`}
@@ -46,6 +42,6 @@ export function MedCard({ med, onToggle, index }: MedCardProps) {
       >
         {med.taken && <Check size={16} className="text-success-foreground" />}
       </button>
-    </motion.div>
+    </div>
   );
 }
