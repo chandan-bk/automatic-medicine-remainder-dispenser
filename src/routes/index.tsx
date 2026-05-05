@@ -1,26 +1,79 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Bell, Pill } from "lucide-react";
+import { useMedications } from "@/lib/med-store";
+import { MedCard } from "@/components/MedCard";
+import { TimeSlotFilter } from "@/components/TimeSlotFilter";
+import { AdherenceRing } from "@/components/AdherenceRing";
+import type { TimeSlot } from "@/lib/med-store";
+import heroPill from "@/assets/hero-pill.png";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. For sites with multiple pages (About, Services, Contact, etc.),
-// create separate route files (about.tsx, services.tsx, contact.tsx) — don't put all pages in this file.
-function PlaceholderIndex() {
+function Index() {
+  const { medications, toggleTaken } = useMedications();
+  const [filter, setFilter] = useState<TimeSlot | "all">("all");
+
+  const filtered =
+    filter === "all" ? medications : medications.filter((m) => m.timeSlot === filter);
+  const taken = medications.filter((m) => m.taken).length;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="px-5 pb-24 pt-6">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground">Good morning 👋</p>
+          <h1 className="text-lg font-bold text-foreground">Today's Schedule</h1>
+        </div>
+        <button className="relative flex h-10 w-10 items-center justify-center rounded-full bg-secondary">
+          <Bell size={20} className="text-secondary-foreground" />
+          <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-destructive ring-2 ring-card" />
+        </button>
+      </div>
+
+      {/* Adherence Card */}
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="mt-5 flex items-center gap-4 rounded-3xl p-5 text-primary-foreground"
+        style={{ background: "var(--gradient-hero)", boxShadow: "var(--shadow-elevated)" }}
+      >
+        <AdherenceRing taken={taken} total={medications.length} />
+        <div className="flex-1">
+          <p className="text-sm font-semibold text-primary-foreground/90">Daily Progress</p>
+          <p className="mt-0.5 text-2xl font-bold">
+            {taken}/{medications.length}
+          </p>
+          <p className="text-xs text-primary-foreground/70">medications taken</p>
+          <div className="mt-2 flex items-center gap-1.5">
+            <Pill size={14} />
+            <span className="text-xs">Next: {filtered.find((m) => !m.taken)?.name ?? "All done!"}</span>
+          </div>
+        </div>
+        <img src={heroPill} alt="Medicine reminder mascot" width={72} height={72} className="shrink-0 opacity-80" />
+      </motion.div>
+
+      {/* Filters */}
+      <div className="mt-6">
+        <TimeSlotFilter active={filter} onChange={setFilter} />
+      </div>
+
+      {/* Medication List */}
+      <div className="mt-4 flex flex-col gap-3">
+        {filtered.length === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">
+            No medications for this time slot
+          </p>
+        ) : (
+          filtered.map((med, i) => (
+            <MedCard key={med.id} med={med} onToggle={toggleTaken} index={i} />
+          ))
+        )}
+      </div>
     </div>
   );
-}
-
-function Index() {
-  return <PlaceholderIndex />;
 }
