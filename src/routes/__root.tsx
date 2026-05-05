@@ -1,4 +1,4 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts, useLocation } from "@tanstack/react-router";
+import { Outlet, Link, createRootRoute, HeadContent, Scripts, useLocation, useNavigate } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -106,12 +106,7 @@ function RootComponent() {
 }
 
 function LoginRedirect() {
-  const navigate = Link;
-  return (
-    <div className="flex min-h-screen items-center justify-center">
-      <Link to="/login" className="text-primary underline">
-        Go to Login
-      </Link>
-    </div>
-  );
+  const navigate = useNavigate();
+  navigate({ to: "/login" });
+  return null;
 }
