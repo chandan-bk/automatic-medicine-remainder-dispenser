@@ -1,5 +1,6 @@
-import { Outlet, Link, createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
+import { Outlet, Link, createRootRoute, HeadContent, Scripts, useLocation, Navigate } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
+import { useAuth } from "@/hooks/use-auth";
 
 import appCss from "../styles.css?url";
 
@@ -66,10 +67,44 @@ function RootShell({ children }: { children: React.ReactNode }) {
 }
 
 function RootComponent() {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  const isLoginPage = location.pathname === "/login";
+
+  if (loading) {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-md items-center justify-center bg-background">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+      </div>
+    );
+  }
+
+  // Show login page without bottom nav
+  if (isLoginPage) {
+    return (
+      <div className="mx-auto min-h-screen max-w-md bg-background">
+        <Outlet />
+      </div>
+    );
+  }
+
+  // Redirect to login if not authenticated
+  if (!user) {
+    return (
+      <div className="mx-auto min-h-screen max-w-md bg-background">
+        <LoginRedirect />
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto min-h-screen max-w-md bg-background">
       <Outlet />
       <BottomNav />
     </div>
   );
+}
+
+function LoginRedirect() {
+  return <Navigate to="/login" />;
 }

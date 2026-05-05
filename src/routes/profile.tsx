@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { User, Phone, Heart, Shield, ChevronRight, Bluetooth, Wifi } from "lucide-react";
+import { User, Phone, Heart, Shield, ChevronRight, Bluetooth, Wifi, LogOut } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/profile")({
   component: ProfilePage,
 });
 
 function ProfilePage() {
+  const { user, signOut } = useAuth();
+
   const menuSections = [
     {
       title: "Device",
@@ -40,8 +43,10 @@ function ProfilePage() {
         >
           <User size={36} className="text-primary-foreground" />
         </div>
-        <h1 className="mt-3 text-lg font-bold text-foreground">Patient</h1>
-        <p className="text-xs text-muted-foreground">Spark Engine MedMinder</p>
+        <h1 className="mt-3 text-lg font-bold text-foreground">
+          {user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Patient"}
+        </h1>
+        <p className="text-xs text-muted-foreground">{user?.email || "MedMinder"}</p>
       </div>
 
       {/* Menus */}
@@ -77,6 +82,17 @@ function ProfilePage() {
           </div>
         </div>
       ))}
+
+      {/* Logout */}
+      <div className="mt-6">
+        <button
+          onClick={signOut}
+          className="flex w-full items-center justify-center gap-2 rounded-2xl bg-destructive/10 py-3.5 text-sm font-medium text-destructive transition-colors hover:bg-destructive/20"
+        >
+          <LogOut size={18} />
+          Sign Out
+        </button>
+      </div>
     </div>
   );
 }
