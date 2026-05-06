@@ -1,6 +1,7 @@
 import { Outlet, Link, createRootRoute, HeadContent, Scripts, useLocation, Navigate } from "@tanstack/react-router";
 import { BottomNav } from "@/components/BottomNav";
 import { useAuth } from "@/hooks/use-auth";
+import { ResponsivePhoneFrame } from "@/components/PhoneFrame";
 
 import appCss from "../styles.css?url";
 
@@ -73,35 +74,41 @@ function RootComponent() {
 
   if (loading) {
     return (
-      <div className="mx-auto flex min-h-screen max-w-md items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      </div>
+      <ResponsivePhoneFrame>
+        <div className="flex min-h-screen items-center justify-center bg-background">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
+        </div>
+      </ResponsivePhoneFrame>
     );
   }
 
   // Show login page without bottom nav
   if (isLoginPage) {
     return (
-      <div className="mx-auto min-h-screen max-w-md bg-background">
+      <ResponsivePhoneFrame>
         <Outlet />
-      </div>
+      </ResponsivePhoneFrame>
     );
   }
 
   // Redirect to login if not authenticated
   if (!user) {
     return (
-      <div className="mx-auto min-h-screen max-w-md bg-background">
+      <ResponsivePhoneFrame>
         <LoginRedirect />
-      </div>
+      </ResponsivePhoneFrame>
     );
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-background">
-      <Outlet />
-      <BottomNav />
-    </div>
+    <ResponsivePhoneFrame>
+      <div className="flex min-h-full flex-1 flex-col">
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <BottomNav />
+      </div>
+    </ResponsivePhoneFrame>
   );
 }
 
