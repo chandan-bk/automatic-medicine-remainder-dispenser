@@ -102,8 +102,12 @@ function RootComponent() {
 
   return (
     <ResponsivePhoneFrame>
-      <Outlet />
-      <BottomNav />
+      <div className="flex min-h-full flex-1 flex-col">
+        <div className="flex-1">
+          <Outlet />
+        </div>
+        <BottomNav />
+      </div>
     </ResponsivePhoneFrame>
   );
 }
