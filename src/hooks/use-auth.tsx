@@ -1,35 +1,22 @@
-import { useState, useEffect, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import { useState, useCallback } from "react";
+
+const DEMO_USER = {
+  id: "demo-user-001",
+  email: "demo@medminder.app",
+  user_metadata: { full_name: "Demo User" },
+} as any;
 
 export function useAuth() {
-  const [user, setUser] = useState<User | null>(null);
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(() => typeof window !== "undefined");
+  const [user, setUser] = useState<any>(DEMO_USER);
+  const loading = false;
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-      }
-    );
-
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => subscription.unsubscribe();
+  const signOut = useCallback(() => {
+    setUser(null);
   }, []);
 
-  const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+  const signIn = useCallback(() => {
+    setUser(DEMO_USER);
   }, []);
 
-  return { user, session, loading, signOut };
+  return { user, session: null, loading, signOut, signIn };
 }
