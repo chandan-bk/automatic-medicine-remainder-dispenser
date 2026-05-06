@@ -15,8 +15,8 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
         <div className="absolute -right-[8px] top-[170px] h-[70px] w-[3px] rounded-r-sm bg-[oklch(0.3_0.01_240)]" />
 
         {/* Screen area */}
-        <div className="absolute inset-[6px] overflow-hidden rounded-[2.4rem] bg-background">
-          <div className="h-full w-full overflow-y-auto">
+        <div className="absolute inset-[6px] flex overflow-hidden rounded-[2.4rem] bg-background">
+          <div className="flex h-full w-full flex-col overflow-y-auto">
             {children}
           </div>
         </div>
