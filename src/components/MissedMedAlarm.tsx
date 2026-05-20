@@ -21,7 +21,7 @@ function parseTimeToday(t: string): Date | null {
   return d;
 }
 
-function playBeep(loops = 3) {
+function playBeep(loops = 8) {
   try {
     const Ctx =
       (window as unknown as { AudioContext?: typeof AudioContext; webkitAudioContext?: typeof AudioContext })
@@ -29,22 +29,34 @@ function playBeep(loops = 3) {
       (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return;
     const ctx = new Ctx();
+    // Master gain for extra loudness
+    const master = ctx.createGain();
+    master.gain.value = 2.5;
+    master.connect(ctx.destination);
     const now = ctx.currentTime;
     for (let i = 0; i < loops; i++) {
-      const t0 = now + i * 0.6;
+      const t0 = now + i * 0.55;
       const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = "sine";
+      osc.type = "square";
+      osc2.type = "sawtooth";
       osc.frequency.setValueAtTime(880, t0);
       osc.frequency.setValueAtTime(1320, t0 + 0.18);
+      osc2.frequency.setValueAtTime(440, t0);
+      osc2.frequency.setValueAtTime(660, t0 + 0.18);
       gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(0.4, t0 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
-      osc.connect(gain).connect(ctx.destination);
+      gain.gain.exponentialRampToValueAtTime(0.95, t0 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.5);
+      osc.connect(gain);
+      osc2.connect(gain);
+      gain.connect(master);
       osc.start(t0);
+      osc2.start(t0);
       osc.stop(t0 + 0.5);
+      osc2.stop(t0 + 0.5);
     }
-    setTimeout(() => ctx.close(), loops * 700);
+    setTimeout(() => ctx.close(), loops * 600 + 200);
   } catch {
     /* ignore */
   }
@@ -87,7 +99,7 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
         if (firedRef.current.has(med.id)) continue;
         firedRef.current.add(med.id);
         setAlertMed(med);
-        playBeep(4);
+        playBeep(10);
         notify(med);
         break;
       }
@@ -102,7 +114,7 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
     const med = medications.find((m) => !m.taken);
     if (!med) return;
     setAlertMed(med);
-    playBeep(4);
+    playBeep(10);
     notify(med);
   };
 
