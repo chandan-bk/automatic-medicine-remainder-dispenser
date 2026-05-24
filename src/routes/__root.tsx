@@ -71,6 +71,7 @@ function RootComponent() {
   const { user, loading } = useAuth();
   const location = useLocation();
   const isLoginPage = location.pathname === "/login";
+  const isSimulatorPage = location.pathname === "/simulator";
 
   if (loading) {
     return (
@@ -89,6 +90,11 @@ function RootComponent() {
         <Outlet />
       </ResponsivePhoneFrame>
     );
+  }
+
+  // Simulator gets full-width layout (no phone frame)
+  if (isSimulatorPage) {
+    return <Outlet />;
   }
 
   // Redirect to login if not authenticated

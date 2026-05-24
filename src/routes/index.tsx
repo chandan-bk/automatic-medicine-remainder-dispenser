@@ -1,6 +1,6 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Bell, Pill } from "lucide-react";
+import { Bell, Cpu, Pill } from "lucide-react";
 import { useMedications } from "@/lib/med-store";
 import { MedCard } from "@/components/MedCard";
 import { TimeSlotFilter } from "@/components/TimeSlotFilter";
@@ -73,6 +73,27 @@ function Index() {
           ))
         )}
       </div>
+
+      {/* Hardware simulator launcher */}
+      <Link
+        to="/simulator"
+        className="mt-5 flex items-center justify-between rounded-2xl border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 p-4"
+      >
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <Cpu size={18} />
+          </div>
+          <div>
+            <p className="text-sm font-bold text-foreground">Open hardware simulator</p>
+            <p className="text-[11px] text-muted-foreground">
+              Live demo · ESP32 + app in sync
+            </p>
+          </div>
+        </div>
+        <span className="rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">
+          ● LIVE
+        </span>
+      </Link>
     </div>
   );
 }
