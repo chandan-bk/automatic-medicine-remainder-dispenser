@@ -36,10 +36,14 @@ export const Route = createRootRoute({
       { name: "description", content: "Your smart companion for medication reminders and adherence tracking" },
       { name: "author", content: "Spark Engine" },
       { property: "og:title", content: "MedMinder — Smart Medicine Reminder" },
-      { property: "og:description", content: "Never miss a dose again" },
+      { property: "og:description", content: "Your smart companion for medication reminders and adherence tracking" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@SparkEngine" },
+      { name: "twitter:title", content: "MedMinder — Smart Medicine Reminder" },
+      { name: "twitter:description", content: "Your smart companion for medication reminders and adherence tracking" },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7850f0e3-f5ab-4529-925f-499e8f864053/id-preview-ed440efa--600251ec-5c93-4059-b61d-f12620a2d1c0.lovable.app-1779698267925.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/7850f0e3-f5ab-4529-925f-499e8f864053/id-preview-ed440efa--600251ec-5c93-4059-b61d-f12620a2d1c0.lovable.app-1779698267925.png" },
     ],
     links: [
       {
