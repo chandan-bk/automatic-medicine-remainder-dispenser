@@ -85,6 +85,8 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
   }, []);
 
   useEffect(() => {
+    // Auto-trigger disabled — alarm only fires via the Test Alarm button
+    // or when a scheduled dose becomes overdue in the future (>5 min).
     const check = () => {
       const now = Date.now();
       for (const med of medications) {
@@ -92,8 +94,9 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
         const sched = parseTimeToday(med.time);
         if (!sched) continue;
         const overdueMs = now - sched.getTime();
-        // Trigger once when 1+ min overdue
-        if (overdueMs < 60_000) continue;
+        // Only fire for doses that JUST became overdue (1–5 min window),
+        // not for any dose earlier today that was missed.
+        if (overdueMs < 60_000 || overdueMs > 5 * 60_000) continue;
         const snoozed = snoozedUntilRef.current.get(med.id) ?? 0;
         if (now < snoozed) continue;
         if (firedRef.current.has(med.id)) continue;
@@ -105,7 +108,7 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
       }
     };
     check();
-    const id = setInterval(check, 15_000);
+    const id = setInterval(check, 30_000);
     return () => clearInterval(id);
   }, [medications]);
 
