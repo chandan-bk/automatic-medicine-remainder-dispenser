@@ -33,7 +33,7 @@ function AddMedication() {
       hour: "2-digit",
       minute: "2-digit",
     });
-    addMedication({ name, dosage, timeSlot, time: formattedTime, instructions, compartment });
+    addMedication({ name, dosage, timeSlot, time: formattedTime, instructions, compartment, stock: 30 });
     navigate({ to: "/" });
   };
 
