@@ -1,5 +1,6 @@
-import { Check, Clock, Pill } from "lucide-react";
+import { Check, Clock, Pill, PackageOpen } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
+import { careStore, useCare } from "@/lib/care-store";
 
 interface MedCardProps {
   med: Medication;
@@ -8,6 +9,9 @@ interface MedCardProps {
 }
 
 export function MedCard({ med, onToggle, index }: MedCardProps) {
+  const { refillThreshold } = useCare();
+  const low = med.stock <= refillThreshold;
+  const out = med.stock === 0;
   return (
     <div
       className={`flex items-center gap-3 rounded-2xl bg-card p-4 transition-all ${
@@ -26,9 +30,40 @@ export function MedCard({ med, onToggle, index }: MedCardProps) {
           {med.name}
         </p>
         <p className="text-xs text-muted-foreground">{med.dosage} · {med.instructions}</p>
-        <div className="mt-1 flex items-center gap-1 text-muted-foreground">
-          <Clock size={12} />
-          <span className="text-[11px]">{med.time}</span>
+        <div className="mt-1 flex flex-wrap items-center gap-2">
+          <span className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
+            <Clock size={12} />
+            {med.time}
+          </span>
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+              out
+                ? "bg-destructive/15 text-destructive"
+                : low
+                  ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                  : "bg-secondary text-secondary-foreground"
+            }`}
+            title="Tablets remaining"
+          >
+            <PackageOpen size={10} />
+            {med.stock} left
+          </span>
+          {low && !out && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                careStore.logAlert({
+                  kind: "refill",
+                  medName: med.name,
+                  message: `Low stock for ${med.name} — only ${med.stock} tablets left.`,
+                  channels: ["sms", "email"],
+                });
+              }}
+              className="text-[10px] font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              Notify caregiver
+            </button>
+          )}
         </div>
       </div>
 

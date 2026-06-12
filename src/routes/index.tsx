@@ -7,6 +7,7 @@ import { TimeSlotFilter } from "@/components/TimeSlotFilter";
 import { AdherenceRing } from "@/components/AdherenceRing";
 import { MissedMedAlarm } from "@/components/MissedMedAlarm";
 import { VoiceAssistant } from "@/components/VoiceAssistant";
+import { CaregiverPanel } from "@/components/CaregiverPanel";
 import type { TimeSlot } from "@/lib/med-store";
 import heroPill from "@/assets/hero-pill.png";
 
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { medications, toggleTaken } = useMedications();
+  const { medications, toggleTaken, restock } = useMedications();
   const [filter, setFilter] = useState<TimeSlot | "all">("all");
 
   const filtered =
@@ -75,6 +76,8 @@ function Index() {
           ))
         )}
       </div>
+
+      <CaregiverPanel medications={medications} onRestock={restock} />
 
       {/* Hardware simulator launcher */}
       <Link
