@@ -12,6 +12,7 @@ export interface Medication {
   taken: boolean;
   compartment: number;
   color: string;
+  stock: number;
 }
 
 export interface MedHistory {
@@ -45,6 +46,7 @@ const initialMeds: Medication[] = [
     taken: false,
     compartment: 1,
     color: "bg-pill-morning",
+    stock: 14,
   },
   {
     id: "2",
@@ -56,6 +58,7 @@ const initialMeds: Medication[] = [
     taken: true,
     compartment: 2,
     color: "bg-pill-afternoon",
+    stock: 4,
   },
   {
     id: "3",
@@ -67,6 +70,7 @@ const initialMeds: Medication[] = [
     taken: false,
     compartment: 3,
     color: "bg-pill-evening",
+    stock: 22,
   },
   {
     id: "4",
@@ -78,6 +82,7 @@ const initialMeds: Medication[] = [
     taken: false,
     compartment: 4,
     color: "bg-pill-night",
+    stock: 9,
   },
 ];
 
@@ -97,7 +102,15 @@ export function useMedications() {
 
   const toggleTaken = useCallback((id: string) => {
     setMedications((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, taken: !m.taken } : m))
+      prev.map((m) => {
+        if (m.id !== id) return m;
+        const willTake = !m.taken;
+        return {
+          ...m,
+          taken: willTake,
+          stock: willTake ? Math.max(0, m.stock - 1) : m.stock + 1,
+        };
+      })
     );
   }, []);
 
@@ -115,5 +128,11 @@ export function useMedications() {
     setMedications((prev) => prev.filter((m) => m.id !== id));
   }, []);
 
-  return { medications, history, toggleTaken, addMedication, removeMedication };
+  const restock = useCallback((id: string, qty: number) => {
+    setMedications((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, stock: m.stock + Math.max(0, qty) } : m)),
+    );
+  }, []);
+
+  return { medications, history, toggleTaken, addMedication, removeMedication, restock };
 }
