@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlarmClock, BellRing, Check, Volume2, X } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
+import { careStore } from "@/lib/care-store";
 
 interface Props {
   medications: Medication[];
@@ -72,6 +73,38 @@ function notify(med: Medication) {
   }
 }
 
+function speakReminder(med: Medication) {
+  if (typeof window === "undefined" || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(
+      `It's time to take your medicine. ${med.name}, ${med.dosage}. ${med.instructions}.`,
+    );
+    u.rate = 0.95;
+    u.pitch = 1;
+    u.volume = 1;
+    const voices = window.speechSynthesis.getVoices();
+    const v =
+      voices.find((vv) => /female|samantha|google.*english/i.test(vv.name)) ??
+      voices.find((vv) => vv.lang.startsWith("en"));
+    if (v) u.voice = v;
+    // Slight delay so the beep plays first
+    setTimeout(() => window.speechSynthesis.speak(u), 800);
+  } catch {
+    /* ignore */
+  }
+}
+
+function alertCaregiver(med: Medication) {
+  const { caregiver } = careStore.getState();
+  careStore.logAlert({
+    kind: "missed",
+    medName: med.name,
+    message: `Missed dose alert sent to ${caregiver.name}: ${med.name} (${med.dosage}) scheduled at ${med.time} was not taken.`,
+    channels: ["sms", "email"],
+  });
+}
+
 export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
   const [alertMed, setAlertMed] = useState<Medication | null>(null);
   const firedRef = useRef<Set<string>>(new Set());
@@ -104,6 +137,8 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
         setAlertMed(med);
         playBeep(10);
         notify(med);
+        speakReminder(med);
+        alertCaregiver(med);
         break;
       }
     };
@@ -119,6 +154,8 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
     setAlertMed(med);
     playBeep(10);
     notify(med);
+    speakReminder(med);
+    alertCaregiver(med);
   };
 
   return (
