@@ -6,6 +6,7 @@ import { MedCard } from "@/components/MedCard";
 import { TimeSlotFilter } from "@/components/TimeSlotFilter";
 import { AdherenceRing } from "@/components/AdherenceRing";
 import { MissedMedAlarm } from "@/components/MissedMedAlarm";
+import { VoiceAssistant } from "@/components/VoiceAssistant";
 import type { TimeSlot } from "@/lib/med-store";
 import heroPill from "@/assets/hero-pill.png";
 
@@ -24,6 +25,7 @@ function Index() {
   return (
     <div className="px-5 pb-24 pt-6">
       <MissedMedAlarm medications={medications} onMarkTaken={toggleTaken} />
+      <VoiceAssistant medications={medications} />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
