@@ -12,7 +12,7 @@ export type AlertLog = {
   kind: "missed" | "refill";
   medName: string;
   message: string;
-  channels: ("sms" | "email")[];
+  channels: string[];
 };
 
 type State = {
