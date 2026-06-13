@@ -203,23 +203,13 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
               </p>
             </div>
 
-            <div className="mt-5 flex gap-2">
-              <button
-                onClick={() => {
-                  snoozedUntilRef.current.set(alertMed.id, Date.now() + 5 * 60_000);
-                  firedRef.current.delete(alertMed.id);
-                  setAlertMed(null);
-                }}
-                className="flex-1 rounded-xl bg-secondary py-3 text-sm font-semibold text-secondary-foreground"
-              >
-                Snooze 5 min
-              </button>
+            <div className="mt-5">
               <button
                 onClick={() => {
                   onMarkTaken(alertMed.id);
                   setAlertMed(null);
                 }}
-                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
+                className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-primary py-3 text-sm font-semibold text-primary-foreground"
               >
                 <Check size={16} />
                 Mark taken
