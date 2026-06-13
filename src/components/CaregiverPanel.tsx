@@ -129,7 +129,7 @@ export function CaregiverPanel({
                       kind: "refill",
                       medName: m.name,
                       message: `Refilled ${m.name} (+30 tablets).`,
-                      channels: [],
+                      channels: ["notification"],
                     });
                   }}
                   className="flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground"
@@ -175,16 +175,13 @@ export function CaregiverPanel({
                   <span className="text-[10px] text-muted-foreground">{timeAgo(a.ts)}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-foreground">{a.message}</p>
-                {a.channels.length > 0 && (
+                {((a.channels || []) as string[]).length > 0 && (
                   <div className="mt-1 flex gap-1">
-                    {a.channels.map((c) => (
-                      <span key={c} className="rounded bg-secondary px-1.5 py-0.5 text-[9px] font-semibold uppercase text-secondary-foreground">
-                        {c}
+                    {(a.channels || []).map((c) => (
+                      <span key={c} className="rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-success">
+                        {c === "notification" ? "Notification sent" : `${c} sent`}
                       </span>
                     ))}
-                    <span className="rounded bg-success/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-success">
-                      sent
-                    </span>
                   </div>
                 )}
               </li>

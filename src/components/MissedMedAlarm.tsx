@@ -101,7 +101,7 @@ function alertCaregiver(med: Medication) {
     kind: "missed",
     medName: med.name,
     message: `Missed dose alert sent to ${caregiver.name}: ${med.name} (${med.dosage}) scheduled at ${med.time} was not taken.`,
-    channels: ["sms", "email"],
+    channels: ["notification"],
   });
 }
 
