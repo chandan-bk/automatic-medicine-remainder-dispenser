@@ -175,9 +175,9 @@ export function CaregiverPanel({
                   <span className="text-[10px] text-muted-foreground">{timeAgo(a.ts)}</span>
                 </div>
                 <p className="mt-0.5 text-xs text-foreground">{a.message}</p>
-                {a.channels.length > 0 && (
+                {((a.channels || []) as string[]).length > 0 && (
                   <div className="mt-1 flex gap-1">
-                    {a.channels.map((c) => (
+                    {(a.channels || []).map((c) => (
                       <span key={c} className="rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-success">
                         {c === "notification" ? "Notification sent" : `${c} sent`}
                       </span>
