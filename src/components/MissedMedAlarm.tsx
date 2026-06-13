@@ -129,8 +129,6 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
         // Only fire for doses that JUST became overdue (1–5 min window),
         // not for any dose earlier today that was missed.
         if (overdueMs < 60_000 || overdueMs > 5 * 60_000) continue;
-        const snoozed = snoozedUntilRef.current.get(med.id) ?? 0;
-        if (now < snoozed) continue;
         if (firedRef.current.has(med.id)) continue;
         firedRef.current.add(med.id);
         setAlertMed(med);
