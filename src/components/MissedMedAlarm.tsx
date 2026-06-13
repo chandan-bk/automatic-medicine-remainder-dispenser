@@ -108,7 +108,6 @@ function alertCaregiver(med: Medication) {
 export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
   const [alertMed, setAlertMed] = useState<Medication | null>(null);
   const firedRef = useRef<Set<string>>(new Set());
-  const snoozedUntilRef = useRef<Map<string, number>>(new Map());
 
   // Ask for permission once
   useEffect(() => {
