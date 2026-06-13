@@ -178,13 +178,10 @@ export function CaregiverPanel({
                 {a.channels.length > 0 && (
                   <div className="mt-1 flex gap-1">
                     {a.channels.map((c) => (
-                      <span key={c} className="rounded bg-secondary px-1.5 py-0.5 text-[9px] font-semibold uppercase text-secondary-foreground">
-                        {c}
+                      <span key={c} className="rounded bg-success/10 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-success">
+                        {c === "notification" ? "Notification sent" : `${c} sent`}
                       </span>
                     ))}
-                    <span className="rounded bg-success/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase text-success">
-                      sent
-                    </span>
                   </div>
                 )}
               </li>
