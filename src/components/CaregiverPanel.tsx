@@ -129,7 +129,7 @@ export function CaregiverPanel({
                       kind: "refill",
                       medName: m.name,
                       message: `Refilled ${m.name} (+30 tablets).`,
-                      channels: [],
+                      channels: ["notification"],
                     });
                   }}
                   className="flex items-center gap-1 rounded-lg bg-primary px-2.5 py-1.5 text-[11px] font-semibold text-primary-foreground"
