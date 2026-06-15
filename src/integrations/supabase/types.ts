@@ -14,7 +14,242 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      caregivers: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          name: string
+          notify_missed: boolean
+          notify_refill: boolean
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          name: string
+          notify_missed?: boolean
+          notify_refill?: boolean
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          name?: string
+          notify_missed?: boolean
+          notify_refill?: boolean
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      device_events: {
+        Row: {
+          compartment: number | null
+          created_at: string
+          device_id: string
+          id: string
+          kind: string
+          medication_id: string | null
+          message: string | null
+          metadata: Json
+          user_id: string
+        }
+        Insert: {
+          compartment?: number | null
+          created_at?: string
+          device_id: string
+          id?: string
+          kind: string
+          medication_id?: string | null
+          message?: string | null
+          metadata?: Json
+          user_id: string
+        }
+        Update: {
+          compartment?: number | null
+          created_at?: string
+          device_id?: string
+          id?: string
+          kind?: string
+          medication_id?: string | null
+          message?: string | null
+          metadata?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "device_events_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "device_events_medication_id_fkey"
+            columns: ["medication_id"]
+            isOneToOne: false
+            referencedRelation: "medications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      devices: {
+        Row: {
+          battery: number | null
+          created_at: string
+          device_token: string
+          id: string
+          last_seen: string | null
+          name: string
+          updated_at: string
+          user_id: string
+          wifi: boolean
+        }
+        Insert: {
+          battery?: number | null
+          created_at?: string
+          device_token?: string
+          id?: string
+          last_seen?: string | null
+          name?: string
+          updated_at?: string
+          user_id: string
+          wifi?: boolean
+        }
+        Update: {
+          battery?: number | null
+          created_at?: string
+          device_token?: string
+          id?: string
+          last_seen?: string | null
+          name?: string
+          updated_at?: string
+          user_id?: string
+          wifi?: boolean
+        }
+        Relationships: []
+      }
+      dose_logs: {
+        Row: {
+          created_at: string
+          id: string
+          medication_id: string
+          scheduled_for: string | null
+          source: string
+          status: Database["public"]["Enums"]["dose_status"]
+          taken_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          medication_id: string
+          scheduled_for?: string | null
+          source?: string
+          status: Database["public"]["Enums"]["dose_status"]
+          taken_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          medication_id?: string
+          scheduled_for?: string | null
+          source?: string
+          status?: Database["public"]["Enums"]["dose_status"]
+          taken_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dose_logs_medication_id_fkey"
+            columns: ["medication_id"]
+            isOneToOne: false
+            referencedRelation: "medications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      medications: {
+        Row: {
+          active: boolean
+          color: string
+          compartment: number
+          created_at: string
+          dosage: string
+          id: string
+          instructions: string
+          name: string
+          refill_threshold: number
+          scheduled_time: string
+          stock: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          active?: boolean
+          color?: string
+          compartment: number
+          created_at?: string
+          dosage: string
+          id?: string
+          instructions?: string
+          name: string
+          refill_threshold?: number
+          scheduled_time: string
+          stock?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          active?: boolean
+          color?: string
+          compartment?: number
+          created_at?: string
+          dosage?: string
+          id?: string
+          instructions?: string
+          name?: string
+          refill_threshold?: number
+          scheduled_time?: string
+          stock?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +258,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      dose_status: "taken" | "missed" | "skipped"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +385,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      dose_status: ["taken", "missed", "skipped"],
+    },
   },
 } as const
