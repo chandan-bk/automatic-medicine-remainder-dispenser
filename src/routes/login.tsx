@@ -1,6 +1,8 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowRight } from "lucide-react";
+import { Mail, Lock, ShieldCheck, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
 import heroPill from "@/assets/hero-pill.png";
 
@@ -11,37 +13,120 @@ export const Route = createFileRoute("/login")({
 function LoginPage() {
   const navigate = useNavigate();
   const { user, signIn } = useAuth();
+  const [email, setEmail] = useState("demo@medminder.app");
+  const [password, setPassword] = useState("demo1234");
 
-  if (user) {
+  useEffect(() => {
+    if (user) navigate({ to: "/" });
+  }, [user, navigate]);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    signIn();
     navigate({ to: "/" });
-    return null;
-  }
+  };
 
-  const handleEnter = () => {
+  const handleGoogle = () => {
     signIn();
     navigate({ to: "/" });
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6 pb-24">
-      <img src={heroPill} alt="MedMinder" width={80} height={80} />
-      <h1 className="mt-4 text-2xl font-bold text-foreground">MedMinder</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Your smart medicine companion
-      </p>
-      <p className="mt-2 text-xs text-muted-foreground">Demo Prototype</p>
+    <div className="flex min-h-screen flex-col bg-background px-6 pb-10 pt-10">
+      <div className="flex flex-col items-center">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
+          <img src={heroPill} alt="MedMinder" width={44} height={44} />
+        </div>
+        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
+          MedMinder
+        </h1>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Smart Medicine Reminder &amp; Adherence
+        </p>
+      </div>
 
-      <div className="mt-8 flex w-full max-w-sm flex-col gap-3">
-        <Button onClick={handleEnter} className="h-12 rounded-xl text-sm font-semibold">
-          Get Started
-          <ArrowRight size={16} className="ml-1" />
-        </Button>
+      <div
+        className="mt-8 rounded-2xl border border-border bg-card p-5"
+        style={{ boxShadow: "var(--shadow-card)" }}
+      >
+        <h2 className="text-base font-semibold text-foreground">Sign in</h2>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Access your medication schedule and caregiver alerts.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-foreground">Email</span>
+            <div className="relative">
+              <Mail
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+                className="h-11 rounded-xl pl-9 text-sm"
+                placeholder="you@example.com"
+              />
+            </div>
+          </label>
+
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-medium text-foreground">Password</span>
+            <div className="relative">
+              <Lock
+                size={14}
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+              />
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                className="h-11 rounded-xl pl-9 text-sm"
+                placeholder="••••••••"
+              />
+            </div>
+          </label>
+
+          <div className="flex items-center justify-between pt-1">
+            <label className="flex items-center gap-2 text-xs text-muted-foreground">
+              <input type="checkbox" defaultChecked className="h-3.5 w-3.5 rounded" />
+              Remember me
+            </label>
+            <button
+              type="button"
+              className="text-xs font-medium text-primary hover:underline"
+            >
+              Forgot password?
+            </button>
+          </div>
+
+          <Button
+            type="submit"
+            className="mt-2 h-11 rounded-xl text-sm font-semibold"
+          >
+            Sign in
+            <ArrowRight size={16} className="ml-1" />
+          </Button>
+        </form>
+
+        <div className="my-4 flex items-center gap-3">
+          <div className="h-px flex-1 bg-border" />
+          <span className="text-[10px] uppercase tracking-wider text-muted-foreground">
+            or
+          </span>
+          <div className="h-px flex-1 bg-border" />
+        </div>
 
         <button
-          onClick={handleEnter}
-          className="mt-2 flex w-full max-w-sm items-center justify-center gap-2 rounded-xl border border-border bg-card py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+          type="button"
+          onClick={handleGoogle}
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
-          <svg width="18" height="18" viewBox="0 0 24 24">
+          <svg width="16" height="16" viewBox="0 0 24 24">
             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4"/>
             <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
             <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
@@ -49,6 +134,18 @@ function LoginPage() {
           </svg>
           Continue with Google
         </button>
+      </div>
+
+      <p className="mt-5 text-center text-xs text-muted-foreground">
+        Don&apos;t have an account?{" "}
+        <button className="font-medium text-primary hover:underline">
+          Create one
+        </button>
+      </p>
+
+      <div className="mt-auto flex items-center justify-center gap-1.5 pt-6 text-[11px] text-muted-foreground">
+        <ShieldCheck size={12} />
+        HIPAA-aligned · Encrypted in transit
       </div>
     </div>
   );
