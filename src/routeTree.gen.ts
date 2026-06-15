@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SimulatorRouteImport } from './routes/simulator'
 import { Route as ProfileRouteImport } from './routes/profile'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as HistoryRouteImport } from './routes/history'
 import { Route as AddRouteImport } from './routes/add'
 import { Route as IndexRouteImport } from './routes/index'
@@ -25,11 +24,6 @@ const SimulatorRoute = SimulatorRouteImport.update({
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HistoryRoute = HistoryRouteImport.update({
@@ -57,7 +51,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
   '/history': typeof HistoryRoute
-  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/simulator': typeof SimulatorRoute
   '/api/voice-chat': typeof ApiVoiceChatRoute
@@ -66,7 +59,6 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
   '/history': typeof HistoryRoute
-  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/simulator': typeof SimulatorRoute
   '/api/voice-chat': typeof ApiVoiceChatRoute
@@ -76,7 +68,6 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/add': typeof AddRoute
   '/history': typeof HistoryRoute
-  '/login': typeof LoginRoute
   '/profile': typeof ProfileRoute
   '/simulator': typeof SimulatorRoute
   '/api/voice-chat': typeof ApiVoiceChatRoute
@@ -87,25 +78,16 @@ export interface FileRouteTypes {
     | '/'
     | '/add'
     | '/history'
-    | '/login'
     | '/profile'
     | '/simulator'
     | '/api/voice-chat'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/'
-    | '/add'
-    | '/history'
-    | '/login'
-    | '/profile'
-    | '/simulator'
-    | '/api/voice-chat'
+  to: '/' | '/add' | '/history' | '/profile' | '/simulator' | '/api/voice-chat'
   id:
     | '__root__'
     | '/'
     | '/add'
     | '/history'
-    | '/login'
     | '/profile'
     | '/simulator'
     | '/api/voice-chat'
@@ -115,7 +97,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AddRoute: typeof AddRoute
   HistoryRoute: typeof HistoryRoute
-  LoginRoute: typeof LoginRoute
   ProfileRoute: typeof ProfileRoute
   SimulatorRoute: typeof SimulatorRoute
   ApiVoiceChatRoute: typeof ApiVoiceChatRoute
@@ -135,13 +116,6 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/profile'
       preLoaderRoute: typeof ProfileRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/history': {
@@ -179,7 +153,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AddRoute: AddRoute,
   HistoryRoute: HistoryRoute,
-  LoginRoute: LoginRoute,
   ProfileRoute: ProfileRoute,
   SimulatorRoute: SimulatorRoute,
   ApiVoiceChatRoute: ApiVoiceChatRoute,
@@ -187,12 +160,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-  }
-}
