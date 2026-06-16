@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export type TimeSlot = "morning" | "afternoon" | "evening" | "night";
 
@@ -22,117 +23,230 @@ export interface MedHistory {
   total: number;
 }
 
-const COLORS = [
-  "bg-pill-morning",
-  "bg-pill-afternoon",
-  "bg-pill-evening",
-  "bg-pill-night",
-  "bg-primary",
-  "bg-accent",
-];
+const COLORS = ["bg-pill-morning", "bg-pill-afternoon", "bg-pill-evening", "bg-pill-night", "bg-primary", "bg-accent"];
+const randomColor = () => COLORS[Math.floor(Math.random() * COLORS.length)];
 
-function randomColor() {
-  return COLORS[Math.floor(Math.random() * COLORS.length)];
+function deriveSlot(time: string): TimeSlot {
+  // "08:00 AM"
+  const m = time.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)?$/i);
+  if (!m) return "morning";
+  let h = parseInt(m[1], 10);
+  const ap = m[3]?.toUpperCase();
+  if (ap === "PM" && h < 12) h += 12;
+  if (ap === "AM" && h === 12) h = 0;
+  if (h < 12) return "morning";
+  if (h < 16) return "afternoon";
+  if (h < 20) return "evening";
+  return "night";
 }
 
-const initialMeds: Medication[] = [
-  {
-    id: "1",
-    name: "Metformin",
-    dosage: "500mg",
-    timeSlot: "morning",
-    time: "08:00 AM",
-    instructions: "Take with breakfast",
-    taken: false,
-    compartment: 1,
-    color: "bg-pill-morning",
-    stock: 14,
-  },
-  {
-    id: "2",
-    name: "Amlodipine",
-    dosage: "5mg",
-    timeSlot: "morning",
-    time: "08:00 AM",
-    instructions: "Take on empty stomach",
-    taken: true,
-    compartment: 2,
-    color: "bg-pill-afternoon",
-    stock: 4,
-  },
-  {
-    id: "3",
-    name: "Atorvastatin",
-    dosage: "10mg",
-    timeSlot: "evening",
-    time: "08:00 PM",
-    instructions: "Take after dinner",
-    taken: false,
-    compartment: 3,
-    color: "bg-pill-evening",
-    stock: 22,
-  },
-  {
-    id: "4",
-    name: "Omeprazole",
-    dosage: "20mg",
-    timeSlot: "afternoon",
-    time: "01:00 PM",
-    instructions: "30 min before lunch",
-    taken: false,
-    compartment: 4,
-    color: "bg-pill-night",
-    stock: 9,
-  },
-];
+type Row = {
+  id: string;
+  name: string;
+  dosage: string;
+  scheduled_time: string;
+  instructions: string;
+  compartment: number;
+  color: string;
+  stock: number;
+};
 
-const initialHistory: MedHistory[] = [
-  { date: "Mon", taken: 4, missed: 0, total: 4 },
-  { date: "Tue", taken: 3, missed: 1, total: 4 },
-  { date: "Wed", taken: 4, missed: 0, total: 4 },
-  { date: "Thu", taken: 2, missed: 2, total: 4 },
-  { date: "Fri", taken: 4, missed: 0, total: 4 },
-  { date: "Sat", taken: 3, missed: 1, total: 4 },
-  { date: "Sun", taken: 4, missed: 0, total: 4 },
-];
+type State = {
+  loading: boolean;
+  userId: string | null;
+  medications: Medication[];
+  history: MedHistory[];
+  takenToday: Set<string>;
+};
+
+let state: State = { loading: true, userId: null, medications: [], history: [], takenToday: new Set() };
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+const setState = (patch: Partial<State>) => {
+  state = { ...state, ...patch };
+  emit();
+};
+
+function toMedication(r: Row, takenToday: Set<string>): Medication {
+  return {
+    id: r.id,
+    name: r.name,
+    dosage: r.dosage,
+    time: r.scheduled_time,
+    timeSlot: deriveSlot(r.scheduled_time),
+    instructions: r.instructions ?? "",
+    compartment: r.compartment,
+    color: r.color || randomColor(),
+    stock: r.stock,
+    taken: takenToday.has(r.id),
+  };
+}
+
+function startOfTodayISO() {
+  const d = new Date();
+  d.setHours(0, 0, 0, 0);
+  return d.toISOString();
+}
+
+async function loadAll(userId: string) {
+  setState({ loading: true });
+  const [{ data: meds }, { data: logs }] = await Promise.all([
+    supabase.from("medications").select("*").eq("user_id", userId).eq("active", true).order("created_at"),
+    supabase.from("dose_logs").select("medication_id,status,created_at").eq("user_id", userId).gte("created_at", startOfTodayISO()),
+  ]);
+  const taken = new Set<string>();
+  (logs ?? []).forEach((l) => {
+    if (l.status === "taken" && l.medication_id) taken.add(l.medication_id);
+  });
+  const rows = (meds ?? []) as Row[];
+
+  // Build 7-day history
+  const since = new Date();
+  since.setDate(since.getDate() - 6);
+  since.setHours(0, 0, 0, 0);
+  const { data: weekLogs } = await supabase
+    .from("dose_logs")
+    .select("status,created_at")
+    .eq("user_id", userId)
+    .gte("created_at", since.toISOString());
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const history: MedHistory[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    d.setHours(0, 0, 0, 0);
+    const next = new Date(d);
+    next.setDate(next.getDate() + 1);
+    const dayLogs = (weekLogs ?? []).filter((l) => {
+      const t = new Date(l.created_at).getTime();
+      return t >= d.getTime() && t < next.getTime();
+    });
+    const tk = dayLogs.filter((l) => l.status === "taken").length;
+    const ms = dayLogs.filter((l) => l.status === "missed").length;
+    history.push({ date: days[d.getDay()], taken: tk, missed: ms, total: rows.length });
+  }
+
+  setState({
+    loading: false,
+    userId,
+    medications: rows.map((r) => toMedication(r, taken)),
+    history,
+    takenToday: taken,
+  });
+}
+
+let authWired = false;
+function wireAuth() {
+  if (authWired || typeof window === "undefined") return;
+  authWired = true;
+  supabase.auth.getSession().then(({ data }) => {
+    const uid = data.session?.user?.id ?? null;
+    if (uid) loadAll(uid);
+    else setState({ loading: false, userId: null, medications: [], history: [], takenToday: new Set() });
+  });
+  supabase.auth.onAuthStateChange((_e, session) => {
+    const uid = session?.user?.id ?? null;
+    if (uid && uid !== state.userId) loadAll(uid);
+    if (!uid) setState({ loading: false, userId: null, medications: [], history: [], takenToday: new Set() });
+  });
+}
 
 export function useMedications() {
-  const [medications, setMedications] = useState<Medication[]>(initialMeds);
-  const [history] = useState<MedHistory[]>(initialHistory);
-
-  const toggleTaken = useCallback((id: string) => {
-    setMedications((prev) =>
-      prev.map((m) => {
-        if (m.id !== id) return m;
-        const willTake = !m.taken;
-        return {
-          ...m,
-          taken: willTake,
-          stock: willTake ? Math.max(0, m.stock - 1) : m.stock + 1,
-        };
-      })
-    );
+  useEffect(() => {
+    wireAuth();
   }, []);
-
-  const addMedication = useCallback(
-    (med: Omit<Medication, "id" | "taken" | "color">) => {
-      setMedications((prev) => [
-        ...prev,
-        { ...med, id: Date.now().toString(), taken: false, color: randomColor() },
-      ]);
+  useSyncExternalStore(
+    (cb) => {
+      listeners.add(cb);
+      return () => listeners.delete(cb);
     },
-    []
+    () => state,
+    () => state,
   );
 
-  const removeMedication = useCallback((id: string) => {
-    setMedications((prev) => prev.filter((m) => m.id !== id));
-  }, []);
+  const toggleTaken = async (id: string) => {
+    const uid = state.userId;
+    if (!uid) return;
+    const med = state.medications.find((m) => m.id === id);
+    if (!med) return;
+    const willTake = !med.taken;
+    // optimistic
+    const next = new Set(state.takenToday);
+    if (willTake) next.add(id);
+    else next.delete(id);
+    setState({
+      takenToday: next,
+      medications: state.medications.map((m) =>
+        m.id === id ? { ...m, taken: willTake, stock: Math.max(0, m.stock + (willTake ? -1 : 1)) } : m,
+      ),
+    });
+    if (willTake) {
+      await supabase.from("dose_logs").insert({
+        user_id: uid,
+        medication_id: id,
+        status: "taken",
+        source: "app",
+        taken_at: new Date().toISOString(),
+      });
+      await supabase.from("medications").update({ stock: Math.max(0, med.stock - 1) }).eq("id", id);
+    } else {
+      // remove today's taken log
+      await supabase
+        .from("dose_logs")
+        .delete()
+        .eq("user_id", uid)
+        .eq("medication_id", id)
+        .eq("status", "taken")
+        .gte("created_at", startOfTodayISO());
+      await supabase.from("medications").update({ stock: med.stock + 1 }).eq("id", id);
+    }
+  };
 
-  const restock = useCallback((id: string, qty: number) => {
-    setMedications((prev) =>
-      prev.map((m) => (m.id === id ? { ...m, stock: m.stock + Math.max(0, qty) } : m)),
-    );
-  }, []);
+  const addMedication = async (med: Omit<Medication, "id" | "taken" | "color">) => {
+    const uid = state.userId;
+    if (!uid) return;
+    const color = randomColor();
+    const { data, error } = await supabase
+      .from("medications")
+      .insert({
+        user_id: uid,
+        name: med.name,
+        dosage: med.dosage,
+        scheduled_time: med.time,
+        instructions: med.instructions,
+        compartment: med.compartment,
+        stock: med.stock,
+        color,
+      })
+      .select()
+      .single();
+    if (error || !data) return;
+    const newMed = toMedication(data as Row, state.takenToday);
+    setState({ medications: [...state.medications, newMed] });
+  };
 
-  return { medications, history, toggleTaken, addMedication, removeMedication, restock };
+  const removeMedication = async (id: string) => {
+    setState({ medications: state.medications.filter((m) => m.id !== id) });
+    await supabase.from("medications").update({ active: false }).eq("id", id);
+  };
+
+  const restock = async (id: string, qty: number) => {
+    const med = state.medications.find((m) => m.id === id);
+    if (!med) return;
+    const newStock = med.stock + Math.max(0, qty);
+    setState({
+      medications: state.medications.map((m) => (m.id === id ? { ...m, stock: newStock } : m)),
+    });
+    await supabase.from("medications").update({ stock: newStock }).eq("id", id);
+  };
+
+  return {
+    medications: state.medications,
+    history: state.history,
+    loading: state.loading,
+    toggleTaken,
+    addMedication,
+    removeMedication,
+    restock,
+  };
 }
