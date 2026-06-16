@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Mail, Lock, ArrowRight, Loader2 } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
@@ -214,13 +214,6 @@ function LoginPage() {
           Continue with Google
         </button>
       </div>
-
-      <p className="mt-5 text-center text-xs text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <button className="font-medium text-primary hover:underline">
-          Create one
-        </button>
-      </p>
 
       <div className="mt-auto flex items-center justify-center gap-1.5 pt-6 text-[11px] text-muted-foreground">
         <ShieldCheck size={12} />
