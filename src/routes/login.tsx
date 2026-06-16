@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Mail, Lock, ShieldCheck, ArrowRight } from "lucide-react";
+import { Mail, Lock, ArrowRight, Loader2, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { lovable } from "@/integrations/lovable";
+import { toast } from "sonner";
 import heroPill from "@/assets/hero-pill.png";
 
 export const Route = createFileRoute("/login")({
@@ -12,23 +15,57 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   const navigate = useNavigate();
-  const { user, signIn } = useAuth();
-  const [email, setEmail] = useState("demo@medminder.app");
-  const [password, setPassword] = useState("demo1234");
+  const { user } = useAuth();
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [fullName, setFullName] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     if (user) navigate({ to: "/" });
   }, [user, navigate]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    signIn();
-    navigate({ to: "/" });
+    setBusy(true);
+    try {
+      if (mode === "signup") {
+        const { error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: { full_name: fullName || email.split("@")[0] },
+          },
+        });
+        if (error) throw error;
+        toast.success("Account created. Check your inbox to confirm your email.");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Authentication failed");
+    } finally {
+      setBusy(false);
+    }
   };
 
-  const handleGoogle = () => {
-    signIn();
-    navigate({ to: "/" });
+  const handleGoogle = async () => {
+    setBusy(true);
+    try {
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) {
+        toast.error("Google sign-in failed");
+      }
+    } catch {
+      toast.error("Google sign-in failed");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -49,12 +86,35 @@ function LoginPage() {
         className="mt-8 rounded-2xl border border-border bg-card p-5"
         style={{ boxShadow: "var(--shadow-card)" }}
       >
-        <h2 className="text-base font-semibold text-foreground">Sign in</h2>
+        <div className="flex items-center justify-between">
+          <h2 className="text-base font-semibold text-foreground">
+            {mode === "signin" ? "Sign in" : "Create account"}
+          </h2>
+          <button
+            type="button"
+            onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+            className="text-xs font-medium text-primary hover:underline"
+          >
+            {mode === "signin" ? "Create one" : "Have one? Sign in"}
+          </button>
+        </div>
         <p className="mt-1 text-xs text-muted-foreground">
           Access your medication schedule and caregiver alerts.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-5 flex flex-col gap-3">
+          {mode === "signup" && (
+            <label className="flex flex-col gap-1.5">
+              <span className="text-xs font-medium text-foreground">Full name</span>
+              <Input
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+                className="h-11 rounded-xl text-sm"
+                placeholder="Jane Doe"
+              />
+            </label>
+          )}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-medium text-foreground">Email</span>
             <div className="relative">
@@ -98,6 +158,17 @@ function LoginPage() {
             </label>
             <button
               type="button"
+              onClick={async () => {
+                if (!email) {
+                  toast.error("Enter your email first");
+                  return;
+                }
+                const { error } = await supabase.auth.resetPasswordForEmail(email, {
+                  redirectTo: window.location.origin,
+                });
+                if (error) toast.error(error.message);
+                else toast.success("Password reset email sent");
+              }}
               className="text-xs font-medium text-primary hover:underline"
             >
               Forgot password?
@@ -106,10 +177,17 @@ function LoginPage() {
 
           <Button
             type="submit"
+            disabled={busy}
             className="mt-2 h-11 rounded-xl text-sm font-semibold"
           >
-            Sign in
-            <ArrowRight size={16} className="ml-1" />
+            {busy ? (
+              <Loader2 size={16} className="animate-spin" />
+            ) : (
+              <>
+                {mode === "signin" ? "Sign in" : "Create account"}
+                <ArrowRight size={16} className="ml-1" />
+              </>
+            )}
           </Button>
         </form>
 
@@ -124,6 +202,7 @@ function LoginPage() {
         <button
           type="button"
           onClick={handleGoogle}
+          disabled={busy}
           className="flex w-full items-center justify-center gap-2 rounded-xl border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted"
         >
           <svg width="16" height="16" viewBox="0 0 24 24">
@@ -135,13 +214,6 @@ function LoginPage() {
           Continue with Google
         </button>
       </div>
-
-      <p className="mt-5 text-center text-xs text-muted-foreground">
-        Don&apos;t have an account?{" "}
-        <button className="font-medium text-primary hover:underline">
-          Create one
-        </button>
-      </p>
 
       <div className="mt-auto flex items-center justify-center gap-1.5 pt-6 text-[11px] text-muted-foreground">
         <ShieldCheck size={12} />
