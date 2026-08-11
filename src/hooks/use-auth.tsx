@@ -30,6 +30,7 @@ function init() {
 export function useAuth() {
   const [, force] = useState(0);
   const [loading, setLoading] = useState(!initialized);
+  const [demo, setDemo] = useState(false);
 
   useEffect(() => {
     init();
@@ -47,14 +48,32 @@ export function useAuth() {
         force((n) => n + 1);
       });
     }
+    // Check demo mode once on mount
+    setDemo(isDemoMode());
     return () => {
       listeners.delete(cb);
     };
   }, []);
 
   const signOut = useCallback(async () => {
+    setDemoMode(false);
+    setDemo(false);
     await supabase.auth.signOut();
   }, []);
 
-  return { user: cachedUser, session: cachedSession, loading, signOut };
+  const signInDemo = useCallback(() => {
+    setDemoMode(true);
+    setDemo(true);
+    cachedUser = DEMO_USER as unknown as User;
+    cachedSession = null;
+    emit();
+  }, []);
+
+  return {
+    user: demo ? (DEMO_USER as unknown as User) : cachedUser,
+    session: cachedSession,
+    loading,
+    signOut,
+    signInDemo,
+  };
 }
