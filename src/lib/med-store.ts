@@ -326,6 +326,18 @@ export function useMedications() {
     const uid = state.userId;
     if (!uid) return;
     const color = randomColor();
+    if (isDemoMode()) {
+      const newMed: Medication = {
+        ...med,
+        id: crypto.randomUUID(),
+        taken: false,
+        color,
+      };
+      const meds = [...state.medications, newMed];
+      saveDemoMeds(meds);
+      setState({ medications: meds });
+      return;
+    }
     const { data, error } = await supabase
       .from("medications")
       .insert({
@@ -346,7 +358,13 @@ export function useMedications() {
   };
 
   const removeMedication = async (id: string) => {
-    setState({ medications: state.medications.filter((m) => m.id !== id) });
+    const meds = state.medications.filter((m) => m.id !== id);
+    if (isDemoMode()) {
+      saveDemoMeds(meds);
+      setState({ medications: meds });
+      return;
+    }
+    setState({ medications: meds });
     await supabase.from("medications").update({ active: false }).eq("id", id);
   };
 
@@ -357,6 +375,10 @@ export function useMedications() {
     setState({
       medications: state.medications.map((m) => (m.id === id ? { ...m, stock: newStock } : m)),
     });
+    if (isDemoMode()) {
+      saveDemoMeds(state.medications);
+      return;
+    }
     await supabase.from("medications").update({ stock: newStock }).eq("id", id);
   };
 
