@@ -154,6 +154,10 @@ export const careStore = {
   async setCaregiver(c: Partial<Caregiver>) {
     const merged = { ...state.caregiver, ...c };
     setState({ caregiver: merged });
+    if (isDemoMode()) {
+      saveDemoCaregiver(merged);
+      return;
+    }
     const uid = state.userId;
     if (!uid) return;
     if (state.caregiverId) {
@@ -171,7 +175,9 @@ export const careStore = {
     }
   },
   setRefillThreshold(n: number) {
-    setState({ refillThreshold: Math.max(1, Math.floor(n)) });
+    const threshold = Math.max(1, Math.floor(n));
+    setState({ refillThreshold: threshold });
+    if (isDemoMode()) saveDemoThreshold(threshold);
   },
   logAlert(a: Omit<AlertLog, "id" | "ts">) {
     const entry: AlertLog = { ...a, id: crypto.randomUUID(), ts: Date.now() };
