@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Heart, Mail, Phone, ShieldCheck, AlertTriangle, PackagePlus, Trash2 } from "lucide-react";
 import { careStore, useCare } from "@/lib/care-store";
+import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
 import type { Medication } from "@/lib/med-store";
 
 function timeAgo(ts: number) {
@@ -19,6 +20,7 @@ export function CaregiverPanel({
   onRestock: (id: string, qty: number) => void;
 }) {
   const { caregiver, refillThreshold, alerts } = useCare();
+  const { logAndNotify } = useCaregiverAlert();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState(caregiver);
   const [threshold, setThreshold] = useState(refillThreshold);

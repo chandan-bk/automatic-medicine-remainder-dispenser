@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AlarmClock, BellRing, Check, Volume2, X } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
-import { careStore } from "@/lib/care-store";
+import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
 
 interface Props {
   medications: Medication[];
@@ -95,19 +95,19 @@ function speakReminder(med: Medication) {
   }
 }
 
-function alertCaregiver(med: Medication) {
-  const { caregiver } = careStore.getState();
-  careStore.logAlert({
-    kind: "missed",
-    medName: med.name,
-    message: `Missed dose alert sent to ${caregiver.name}: ${med.name} (${med.dosage}) scheduled at ${med.time} was not taken.`,
-    channels: ["notification"],
-  });
-}
-
 export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
   const [alertMed, setAlertMed] = useState<Medication | null>(null);
   const firedRef = useRef<Set<string>>(new Set());
+  const { logAndNotify } = useCaregiverAlert();
+
+  const alertCaregiver = (med: Medication) => {
+    logAndNotify({
+      kind: "missed",
+      medName: med.name,
+      message: `Missed dose: ${med.name} (${med.dosage}) scheduled at ${med.time} was not taken.`,
+      channels: ["email"],
+    });
+  };
 
   // Ask for permission once
   useEffect(() => {

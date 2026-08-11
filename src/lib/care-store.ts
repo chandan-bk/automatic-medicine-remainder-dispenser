@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isDemoMode } from "@/lib/demo";
 
 export type Caregiver = {
   name: string;
@@ -26,6 +27,8 @@ type State = {
 };
 
 const ALERTS_KEY = "medminder.alerts.v1";
+const DEMO_CAREGIVER_KEY = "medminder.demo.caregiver";
+const DEMO_THRESHOLD_KEY = "medminder.demo.threshold";
 const defaultCaregiver: Caregiver = { name: "", email: "", phone: "" };
 
 function loadAlerts(): AlertLog[] {
@@ -46,12 +49,47 @@ function saveAlerts(alerts: AlertLog[]) {
   }
 }
 
+function loadDemoCaregiver(): Caregiver {
+  if (typeof window === "undefined") return defaultCaregiver;
+  try {
+    const raw = localStorage.getItem(DEMO_CAREGIVER_KEY);
+    return raw ? (JSON.parse(raw) as Caregiver) : defaultCaregiver;
+  } catch {
+    return defaultCaregiver;
+  }
+}
+function saveDemoCaregiver(c: Caregiver) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DEMO_CAREGIVER_KEY, JSON.stringify(c));
+  } catch {
+    /* ignore */
+  }
+}
+function loadDemoThreshold(): number {
+  if (typeof window === "undefined") return 6;
+  try {
+    const raw = localStorage.getItem(DEMO_THRESHOLD_KEY);
+    return raw ? Math.max(1, parseInt(raw, 10)) : 6;
+  } catch {
+    return 6;
+  }
+}
+function saveDemoThreshold(n: number) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DEMO_THRESHOLD_KEY, String(n));
+  } catch {
+    /* ignore */
+  }
+}
+
 let state: State = {
   loading: true,
   userId: null,
   caregiverId: null,
-  caregiver: defaultCaregiver,
-  refillThreshold: 6,
+  caregiver: isDemoMode() ? loadDemoCaregiver() : defaultCaregiver,
+  refillThreshold: isDemoMode() ? loadDemoThreshold() : 6,
   alerts: loadAlerts(),
 };
 const listeners = new Set<() => void>();
@@ -85,6 +123,16 @@ let authWired = false;
 function wireAuth() {
   if (authWired || typeof window === "undefined") return;
   authWired = true;
+  if (isDemoMode()) {
+    setState({
+      loading: false,
+      userId: "demo-user",
+      caregiverId: null,
+      caregiver: loadDemoCaregiver(),
+      refillThreshold: loadDemoThreshold(),
+    });
+    return;
+  }
   supabase.auth.getSession().then(({ data }) => {
     const uid = data.session?.user?.id ?? null;
     if (uid) loadFromCloud(uid);
@@ -106,6 +154,10 @@ export const careStore = {
   async setCaregiver(c: Partial<Caregiver>) {
     const merged = { ...state.caregiver, ...c };
     setState({ caregiver: merged });
+    if (isDemoMode()) {
+      saveDemoCaregiver(merged);
+      return;
+    }
     const uid = state.userId;
     if (!uid) return;
     if (state.caregiverId) {
@@ -123,26 +175,15 @@ export const careStore = {
     }
   },
   setRefillThreshold(n: number) {
-    setState({ refillThreshold: Math.max(1, Math.floor(n)) });
+    const threshold = Math.max(1, Math.floor(n));
+    setState({ refillThreshold: threshold });
+    if (isDemoMode()) saveDemoThreshold(threshold);
   },
   logAlert(a: Omit<AlertLog, "id" | "ts">) {
     const entry: AlertLog = { ...a, id: crypto.randomUUID(), ts: Date.now() };
     const next = [entry, ...state.alerts].slice(0, 20);
     setState({ alerts: next });
     saveAlerts(next);
-    // Best-effort: send email via edge function if available (caregiver has email)
-    if (state.caregiver.email && a.kind === "missed") {
-      // Fire-and-forget; transactional email setup wires this endpoint.
-      fetch("/lovable/email/transactional/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          template: "caregiver_alert",
-          to: state.caregiver.email,
-          data: { caregiverName: state.caregiver.name, medName: a.medName, message: a.message },
-        }),
-      }).catch(() => {});
-    }
     return entry;
   },
   clearAlerts() {
