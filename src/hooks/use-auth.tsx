@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isDemoMode, setDemoMode, DEMO_USER } from "@/lib/demo";
 
 let cachedSession: Session | null = null;
 let cachedUser: User | null = null;
