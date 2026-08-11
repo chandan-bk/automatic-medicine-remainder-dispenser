@@ -1,6 +1,7 @@
 import { Check, Clock, Pill, PackageOpen } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
-import { careStore, useCare } from "@/lib/care-store";
+import { useCare } from "@/lib/care-store";
+import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
 
 interface MedCardProps {
   med: Medication;
@@ -10,6 +11,7 @@ interface MedCardProps {
 
 export function MedCard({ med, onToggle, index }: MedCardProps) {
   const { refillThreshold } = useCare();
+  const { logAndNotify } = useCaregiverAlert();
   const low = med.stock <= refillThreshold;
   const out = med.stock === 0;
   return (
@@ -52,11 +54,11 @@ export function MedCard({ med, onToggle, index }: MedCardProps) {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                careStore.logAlert({
+                logAndNotify({
                   kind: "refill",
                   medName: med.name,
                   message: `Low stock for ${med.name} — only ${med.stock} tablets left.`,
-                  channels: ["sms", "email"],
+                  channels: ["email"],
                 });
               }}
               className="text-[10px] font-semibold text-primary underline-offset-2 hover:underline"
