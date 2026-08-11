@@ -130,19 +130,6 @@ export const careStore = {
     const next = [entry, ...state.alerts].slice(0, 20);
     setState({ alerts: next });
     saveAlerts(next);
-    // Best-effort: send email via edge function if available (caregiver has email)
-    if (state.caregiver.email && a.kind === "missed") {
-      // Fire-and-forget; transactional email setup wires this endpoint.
-      fetch("/lovable/email/transactional/send", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          template: "caregiver_alert",
-          to: state.caregiver.email,
-          data: { caregiverName: state.caregiver.name, medName: a.medName, message: a.message },
-        }),
-      }).catch(() => {});
-    }
     return entry;
   },
   clearAlerts() {
