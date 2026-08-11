@@ -295,6 +295,11 @@ export function useMedications() {
         m.id === id ? { ...m, taken: willTake, stock: Math.max(0, m.stock + (willTake ? -1 : 1)) } : m,
       ),
     });
+    if (isDemoMode()) {
+      saveDemoTaken(next);
+      saveDemoMeds(state.medications);
+      return;
+    }
     if (willTake) {
       await supabase.from("dose_logs").insert({
         user_id: uid,
