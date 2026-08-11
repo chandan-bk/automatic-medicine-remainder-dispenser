@@ -109,10 +109,6 @@ export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
     });
   };
 
-export function MissedMedAlarm({ medications, onMarkTaken }: Props) {
-  const [alertMed, setAlertMed] = useState<Medication | null>(null);
-  const firedRef = useRef<Set<string>>(new Set());
-
   // Ask for permission once
   useEffect(() => {
     if (typeof Notification !== "undefined" && Notification.permission === "default") {
