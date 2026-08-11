@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isDemoMode } from "@/lib/demo";
 
 export type TimeSlot = "morning" | "afternoon" | "evening" | "night";
 
@@ -66,6 +67,116 @@ const setState = (patch: Partial<State>) => {
   state = { ...state, ...patch };
   emit();
 };
+
+const DEMO_MEDS_KEY = "medminder.demo.medications";
+const DEMO_TAKEN_KEY = "medminder.demo.takenToday";
+
+const DEFAULT_DEMO_MEDS: Medication[] = [
+  {
+    id: "demo-1",
+    name: "Amlodipine",
+    dosage: "5 mg",
+    timeSlot: "morning",
+    time: "08:00 AM",
+    instructions: "Take after breakfast",
+    taken: false,
+    compartment: 1,
+    color: "bg-pill-morning",
+    stock: 8,
+  },
+  {
+    id: "demo-2",
+    name: "Metformin",
+    dosage: "500 mg",
+    timeSlot: "afternoon",
+    time: "01:00 PM",
+    instructions: "Take with food",
+    taken: false,
+    compartment: 2,
+    color: "bg-pill-afternoon",
+    stock: 12,
+  },
+  {
+    id: "demo-3",
+    name: "Atorvastatin",
+    dosage: "20 mg",
+    timeSlot: "evening",
+    time: "08:00 PM",
+    instructions: "Take before bed",
+    taken: false,
+    compartment: 3,
+    color: "bg-pill-evening",
+    stock: 4,
+  },
+];
+
+function loadDemoMeds(): Medication[] {
+  if (typeof window === "undefined") return DEFAULT_DEMO_MEDS;
+  try {
+    const raw = localStorage.getItem(DEMO_MEDS_KEY);
+    return raw ? (JSON.parse(raw) as Medication[]) : DEFAULT_DEMO_MEDS;
+  } catch {
+    return DEFAULT_DEMO_MEDS;
+  }
+}
+
+function saveDemoMeds(meds: Medication[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DEMO_MEDS_KEY, JSON.stringify(meds));
+  } catch {
+    /* ignore */
+  }
+}
+
+function loadDemoTaken(): Set<string> {
+  if (typeof window === "undefined") return new Set();
+  try {
+    const raw = localStorage.getItem(DEMO_TAKEN_KEY);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+function saveDemoTaken(taken: Set<string>) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DEMO_TAKEN_KEY, JSON.stringify([...taken]));
+  } catch {
+    /* ignore */
+  }
+}
+
+function buildDemoHistory(): MedHistory[] {
+  const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const history: MedHistory[] = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    history.push({ date: days[d.getDay()], taken: i === 0 ? 0 : 2, missed: i === 0 ? 0 : 1, total: 3 });
+  }
+  return history;
+}
+
+function loadDemoAll() {
+  const taken = loadDemoTaken();
+  const meds = loadDemoMeds().map((m) => ({ ...m, taken: taken.has(m.id) }));
+  setState({
+    loading: false,
+    userId: "demo-user",
+    medications: meds,
+    history: buildDemoHistory(),
+    takenToday: taken,
+  });
+}
+
+function updateDemoMed(id: string, patch: Partial<Medication>) {
+  const meds = state.medications.map((m) => (m.id === id ? { ...m, ...patch } : m));
+  saveDemoMeds(meds);
+  setState({ medications: meds });
+}
+
 
 function toMedication(r: Row, takenToday: Set<string>): Medication {
   return {
