@@ -250,6 +250,10 @@ let authWired = false;
 function wireAuth() {
   if (authWired || typeof window === "undefined") return;
   authWired = true;
+  if (isDemoMode()) {
+    loadDemoAll();
+    return;
+  }
   supabase.auth.getSession().then(({ data }) => {
     const uid = data.session?.user?.id ?? null;
     if (uid) loadAll(uid);
