@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Heart, Mail, Phone, ShieldCheck, AlertTriangle, PackagePlus, Trash2 } from "lucide-react";
-import { useCare } from "@/lib/care-store";
+import { careStore, useCare } from "@/lib/care-store";
 import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
 import type { Medication } from "@/lib/med-store";
 
