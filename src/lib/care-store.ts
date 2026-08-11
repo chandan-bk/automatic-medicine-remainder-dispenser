@@ -123,6 +123,16 @@ let authWired = false;
 function wireAuth() {
   if (authWired || typeof window === "undefined") return;
   authWired = true;
+  if (isDemoMode()) {
+    setState({
+      loading: false,
+      userId: "demo-user",
+      caregiverId: null,
+      caregiver: loadDemoCaregiver(),
+      refillThreshold: loadDemoThreshold(),
+    });
+    return;
+  }
   supabase.auth.getSession().then(({ data }) => {
     const uid = data.session?.user?.id ?? null;
     if (uid) loadFromCloud(uid);
