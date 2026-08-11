@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isDemoMode } from "@/lib/demo";
 
 export type Caregiver = {
   name: string;
@@ -26,6 +27,8 @@ type State = {
 };
 
 const ALERTS_KEY = "medminder.alerts.v1";
+const DEMO_CAREGIVER_KEY = "medminder.demo.caregiver";
+const DEMO_THRESHOLD_KEY = "medminder.demo.threshold";
 const defaultCaregiver: Caregiver = { name: "", email: "", phone: "" };
 
 function loadAlerts(): AlertLog[] {
@@ -41,6 +44,41 @@ function saveAlerts(alerts: AlertLog[]) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(ALERTS_KEY, JSON.stringify(alerts));
+  } catch {
+    /* ignore */
+  }
+}
+
+function loadDemoCaregiver(): Caregiver {
+  if (typeof window === "undefined") return defaultCaregiver;
+  try {
+    const raw = localStorage.getItem(DEMO_CAREGIVER_KEY);
+    return raw ? (JSON.parse(raw) as Caregiver) : defaultCaregiver;
+  } catch {
+    return defaultCaregiver;
+  }
+}
+function saveDemoCaregiver(c: Caregiver) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DEMO_CAREGIVER_KEY, JSON.stringify(c));
+  } catch {
+    /* ignore */
+  }
+}
+function loadDemoThreshold(): number {
+  if (typeof window === "undefined") return 6;
+  try {
+    const raw = localStorage.getItem(DEMO_THRESHOLD_KEY);
+    return raw ? Math.max(1, parseInt(raw, 10)) : 6;
+  } catch {
+    return 6;
+  }
+}
+function saveDemoThreshold(n: number) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DEMO_THRESHOLD_KEY, String(n));
   } catch {
     /* ignore */
   }
