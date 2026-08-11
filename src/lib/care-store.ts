@@ -88,8 +88,8 @@ let state: State = {
   loading: true,
   userId: null,
   caregiverId: null,
-  caregiver: defaultCaregiver,
-  refillThreshold: 6,
+  caregiver: isDemoMode() ? loadDemoCaregiver() : defaultCaregiver,
+  refillThreshold: isDemoMode() ? loadDemoThreshold() : 6,
   alerts: loadAlerts(),
 };
 const listeners = new Set<() => void>();
