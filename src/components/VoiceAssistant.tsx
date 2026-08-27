@@ -82,6 +82,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
       setThinking(true);
       setError(null);
       try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 15000); // 15s timeout
+
         const res = await fetch("/api/voice-chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -89,18 +92,38 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
             messages: next,
             medsContext: buildMedsContext(medications),
           }),
+          signal: controller.signal,
         });
+
+        clearTimeout(timeoutId);
+
         const data = (await res.json()) as { reply?: string; error?: string };
-        if (!res.ok || !data.reply) {
-          throw new Error(data.error || "Assistant unavailable");
+
+        if (!res.ok) {
+          throw new Error(data.error || `API error: ${res.status}`);
         }
+
+        if (!data.reply) {
+          throw new Error("No response from assistant");
+        }
+
         setHistory((h) => [...h, { role: "assistant", content: data.reply! }]);
         setSpeaking(true);
         speak(data.reply, () => setSpeaking(false));
       } catch (e) {
-        const msg = e instanceof Error ? e.message : "Something went wrong";
+        let msg = "Something went wrong";
+        if (e instanceof TypeError) {
+          // Network error or CORS issue
+          msg = "Network error. Check your connection and server.";
+        } else if (e instanceof Error) {
+          if (e.name === "AbortError") {
+            msg = "Request timed out. Try again.";
+          } else {
+            msg = e.message;
+          }
+        }
         setError(msg);
-        speak("Sorry, I couldn't reach the assistant.");
+        speak(`Sorry, I couldn't reach the assistant. ${msg}`);
       } finally {
         setThinking(false);
       }
@@ -110,7 +133,7 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
 
   const startListening = useCallback(() => {
     if (!supported) {
-      setError("Voice input not supported in this browser. Try Chrome.");
+      setError("Voice input not supported in this browser. Try Chrome, Edge, or Safari.");
       return;
     }
     if (window.speechSynthesis) window.speechSynthesis.cancel();
@@ -118,17 +141,38 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
     setError(null);
     setTranscript("");
     const rec = getRecognition();
-    if (!rec) return;
+    if (!rec) {
+      setError("Failed to initialize voice recognition");
+      return;
+    }
     rec.lang = "en-US";
     rec.interimResults = false;
     rec.continuous = false;
     rec.onresult = (e) => {
-      const text = e.results[0][0].transcript;
+      const text = e.results[0]?.[0]?.transcript;
+      if (!text) {
+        setError("No speech detected. Try again.");
+        setListening(false);
+        return;
+      }
       setTranscript(text);
       void sendToAI(text);
     };
     rec.onerror = (e) => {
-      setError(`Mic error: ${e.error}`);
+      const errorMsg = e.error || "Unknown error";
+      console.error("[VoiceAssistant] Speech recognition error:", errorMsg);
+      
+      // Provide user-friendly error messages
+      let friendlyMsg = `Mic error: ${errorMsg}`;
+      if (errorMsg === "no-speech") {
+        friendlyMsg = "No speech detected. Please try again.";
+      } else if (errorMsg === "audio-capture") {
+        friendlyMsg = "Microphone not available. Check permissions.";
+      } else if (errorMsg === "network") {
+        friendlyMsg = "Network error. Check your connection.";
+      }
+      
+      setError(friendlyMsg);
       setListening(false);
     };
     rec.onend = () => setListening(false);
@@ -136,7 +180,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
     try {
       rec.start();
       setListening(true);
-    } catch {
+    } catch (e) {
+      console.error("[VoiceAssistant] Failed to start recognition:", e);
+      setError("Failed to start microphone");
       setListening(false);
     }
   }, [supported, sendToAI]);
@@ -226,7 +272,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
             </div>
           )}
           {error && (
-            <div className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">{error}</div>
+            <div className="rounded-xl bg-destructive/10 px-3 py-2 text-xs text-destructive">
+              {error}
+            </div>
           )}
         </div>
 
@@ -245,7 +293,7 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
             {listening ? <MicOff size={28} /> : <Mic size={28} />}
           </button>
           <p className="text-[11px] text-muted-foreground">
-            {supported ? "Tap to talk" : "Voice input unsupported — use Chrome"}
+            {supported ? "Tap to talk" : "Voice input unsupported — use Chrome, Edge, or Safari"}
           </p>
         </div>
       </div>
