@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, MicOff, X, Volume2 } from "lucide-react";
+import { Mic, MicOff, X, Volume2, Send } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
