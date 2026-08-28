@@ -66,6 +66,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
   const [history, setHistory] = useState<ChatMsg[]>([]);
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<SR | null>(null);
+  const retryRef = useRef(0);
+  const startRef = useRef<(() => void) | null>(null);
+  const [typed, setTyped] = useState("");
   const supported = typeof window !== "undefined" && !!getRecognition();
 
   // Preload voices
