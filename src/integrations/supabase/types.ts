@@ -142,6 +142,7 @@ export type Database = {
           created_at: string
           id: string
           medication_id: string
+          minutes_late: number | null
           scheduled_for: string | null
           source: string
           status: Database["public"]["Enums"]["dose_status"]
@@ -152,6 +153,7 @@ export type Database = {
           created_at?: string
           id?: string
           medication_id: string
+          minutes_late?: number | null
           scheduled_for?: string | null
           source?: string
           status: Database["public"]["Enums"]["dose_status"]
@@ -162,6 +164,7 @@ export type Database = {
           created_at?: string
           id?: string
           medication_id?: string
+          minutes_late?: number | null
           scheduled_for?: string | null
           source?: string
           status?: Database["public"]["Enums"]["dose_status"]
@@ -184,7 +187,9 @@ export type Database = {
           color: string
           compartment: number
           created_at: string
+          days: string[]
           dosage: string
+          frequency_per_day: number
           id: string
           instructions: string
           name: string
@@ -199,7 +204,9 @@ export type Database = {
           color?: string
           compartment: number
           created_at?: string
+          days?: string[]
           dosage: string
+          frequency_per_day?: number
           id?: string
           instructions?: string
           name: string
@@ -214,7 +221,9 @@ export type Database = {
           color?: string
           compartment?: number
           created_at?: string
+          days?: string[]
           dosage?: string
+          frequency_per_day?: number
           id?: string
           instructions?: string
           name?: string
@@ -229,22 +238,34 @@ export type Database = {
       profiles: {
         Row: {
           avatar_url: string | null
+          blood_group: string | null
           created_at: string
+          date_of_birth: string | null
+          emergency_phone: string | null
           full_name: string | null
+          health_conditions: string[] | null
           id: string
           updated_at: string
         }
         Insert: {
           avatar_url?: string | null
+          blood_group?: string | null
           created_at?: string
+          date_of_birth?: string | null
+          emergency_phone?: string | null
           full_name?: string | null
+          health_conditions?: string[] | null
           id: string
           updated_at?: string
         }
         Update: {
           avatar_url?: string | null
+          blood_group?: string | null
           created_at?: string
+          date_of_birth?: string | null
+          emergency_phone?: string | null
           full_name?: string | null
+          health_conditions?: string[] | null
           id?: string
           updated_at?: string
         }
