@@ -161,17 +161,26 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
     rec.onerror = (e) => {
       const errorMsg = e.error || "Unknown error";
       console.error("[VoiceAssistant] Speech recognition error:", errorMsg);
-      
-      // Provide user-friendly error messages
+
       let friendlyMsg = `Mic error: ${errorMsg}`;
       if (errorMsg === "no-speech") {
         friendlyMsg = "No speech detected. Please try again.";
       } else if (errorMsg === "audio-capture") {
         friendlyMsg = "Microphone not available. Check permissions.";
+      } else if (errorMsg === "not-allowed" || errorMsg === "service-not-allowed") {
+        friendlyMsg = "Microphone blocked. Allow mic access, or type your question below.";
       } else if (errorMsg === "network") {
-        friendlyMsg = "Network error. Check your connection.";
+        // Chrome's speech service is often unreachable inside embedded previews.
+        if (retryRef.current < 1) {
+          retryRef.current += 1;
+          setListening(false);
+          setTimeout(() => startRef.current?.(), 400);
+          return;
+        }
+        friendlyMsg =
+          "Voice recognition is unavailable here (browsers block it inside embedded previews). Open the app in a new tab, or type your question below.";
       }
-      
+
       setError(friendlyMsg);
       setListening(false);
     };
@@ -186,6 +195,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
       setListening(false);
     }
   }, [supported, sendToAI]);
+
+  startRef.current = startListening;
+
 
   const stopAll = useCallback(() => {
     recRef.current?.stop();
