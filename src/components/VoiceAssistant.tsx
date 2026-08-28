@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Mic, MicOff, X, Volume2 } from "lucide-react";
+import { Mic, MicOff, X, Volume2, Send } from "lucide-react";
 import type { Medication } from "@/lib/med-store";
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
@@ -66,6 +66,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
   const [history, setHistory] = useState<ChatMsg[]>([]);
   const [error, setError] = useState<string | null>(null);
   const recRef = useRef<SR | null>(null);
+  const retryRef = useRef(0);
+  const startRef = useRef<(() => void) | null>(null);
+  const [typed, setTyped] = useState("");
   const supported = typeof window !== "undefined" && !!getRecognition();
 
   // Preload voices
@@ -161,17 +164,26 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
     rec.onerror = (e) => {
       const errorMsg = e.error || "Unknown error";
       console.error("[VoiceAssistant] Speech recognition error:", errorMsg);
-      
-      // Provide user-friendly error messages
+
       let friendlyMsg = `Mic error: ${errorMsg}`;
       if (errorMsg === "no-speech") {
         friendlyMsg = "No speech detected. Please try again.";
       } else if (errorMsg === "audio-capture") {
         friendlyMsg = "Microphone not available. Check permissions.";
+      } else if (errorMsg === "not-allowed" || errorMsg === "service-not-allowed") {
+        friendlyMsg = "Microphone blocked. Allow mic access, or type your question below.";
       } else if (errorMsg === "network") {
-        friendlyMsg = "Network error. Check your connection.";
+        // Chrome's speech service is often unreachable inside embedded previews.
+        if (retryRef.current < 1) {
+          retryRef.current += 1;
+          setListening(false);
+          setTimeout(() => startRef.current?.(), 400);
+          return;
+        }
+        friendlyMsg =
+          "Voice recognition is unavailable here (browsers block it inside embedded previews). Open the app in a new tab, or type your question below.";
       }
-      
+
       setError(friendlyMsg);
       setListening(false);
     };
@@ -186,6 +198,9 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
       setListening(false);
     }
   }, [supported, sendToAI]);
+
+  startRef.current = startListening;
+
 
   const stopAll = useCallback(() => {
     recRef.current?.stop();
@@ -278,10 +293,17 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
           )}
         </div>
 
-        {/* Mic button */}
+        {/* Mic button + typing fallback */}
         <div className="flex flex-col items-center gap-2 border-t border-border bg-background/50 px-4 py-4">
           <button
-            onClick={listening ? stopAll : startListening}
+            onClick={() => {
+              if (listening) {
+                stopAll();
+              } else {
+                retryRef.current = 0;
+                startListening();
+              }
+            }}
             disabled={thinking}
             className={`relative flex h-16 w-16 items-center justify-center rounded-full text-primary-foreground transition active:scale-95 disabled:opacity-50 ${
               listening ? "bg-destructive" : "bg-primary"
@@ -293,9 +315,39 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
             {listening ? <MicOff size={28} /> : <Mic size={28} />}
           </button>
           <p className="text-[11px] text-muted-foreground">
-            {supported ? "Tap to talk" : "Voice input unsupported — use Chrome, Edge, or Safari"}
+            {supported ? "Tap to talk" : "Voice input unsupported — type your question below"}
           </p>
+
+          <form
+            className="mt-1 flex w-full items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const text = typed.trim();
+              if (!text || thinking) return;
+              setTyped("");
+              setTranscript(text);
+              setError(null);
+              void sendToAI(text);
+            }}
+          >
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="Or type your question…"
+              aria-label="Type your question"
+              className="flex-1 rounded-full border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={thinking || !typed.trim()}
+              className="rounded-full bg-primary px-3 py-2 text-primary-foreground disabled:opacity-40"
+              aria-label="Send question"
+            >
+              <Send size={16} />
+            </button>
+          </form>
         </div>
+
       </div>
     </div>
   );
