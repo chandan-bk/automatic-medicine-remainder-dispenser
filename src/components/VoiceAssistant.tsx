@@ -293,10 +293,17 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
           )}
         </div>
 
-        {/* Mic button */}
+        {/* Mic button + typing fallback */}
         <div className="flex flex-col items-center gap-2 border-t border-border bg-background/50 px-4 py-4">
           <button
-            onClick={listening ? stopAll : startListening}
+            onClick={() => {
+              if (listening) {
+                stopAll();
+              } else {
+                retryRef.current = 0;
+                startListening();
+              }
+            }}
             disabled={thinking}
             className={`relative flex h-16 w-16 items-center justify-center rounded-full text-primary-foreground transition active:scale-95 disabled:opacity-50 ${
               listening ? "bg-destructive" : "bg-primary"
@@ -308,9 +315,39 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
             {listening ? <MicOff size={28} /> : <Mic size={28} />}
           </button>
           <p className="text-[11px] text-muted-foreground">
-            {supported ? "Tap to talk" : "Voice input unsupported — use Chrome, Edge, or Safari"}
+            {supported ? "Tap to talk" : "Voice input unsupported — type your question below"}
           </p>
+
+          <form
+            className="mt-1 flex w-full items-center gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const text = typed.trim();
+              if (!text || thinking) return;
+              setTyped("");
+              setTranscript(text);
+              setError(null);
+              void sendToAI(text);
+            }}
+          >
+            <input
+              value={typed}
+              onChange={(e) => setTyped(e.target.value)}
+              placeholder="Or type your question…"
+              aria-label="Type your question"
+              className="flex-1 rounded-full border border-border bg-card px-3 py-2 text-sm text-foreground outline-none focus:border-primary"
+            />
+            <button
+              type="submit"
+              disabled={thinking || !typed.trim()}
+              className="rounded-full bg-primary px-3 py-2 text-primary-foreground disabled:opacity-40"
+              aria-label="Send question"
+            >
+              <Send size={16} />
+            </button>
+          </form>
         </div>
+
       </div>
     </div>
   );
