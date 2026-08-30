@@ -1,4 +1,5 @@
-import { Check, Clock, Pill, PackageOpen } from "lucide-react";
+import { Check, Clock, Pill, PackageOpen, Trash2 } from "lucide-react";
+import { useState } from "react";
 import type { Medication } from "@/lib/med-store";
 import { useCare } from "@/lib/care-store";
 import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
@@ -6,12 +7,14 @@ import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
 interface MedCardProps {
   med: Medication;
   onToggle: (id: string) => void;
+  onRemove?: (id: string) => void;
   index: number;
 }
 
-export function MedCard({ med, onToggle, index }: MedCardProps) {
+export function MedCard({ med, onToggle, onRemove, index }: MedCardProps) {
   const { refillThreshold } = useCare();
   const { logAndNotify } = useCaregiverAlert();
+  const [confirming, setConfirming] = useState(false);
   const low = med.stock <= refillThreshold;
   const out = med.stock === 0;
   return (
