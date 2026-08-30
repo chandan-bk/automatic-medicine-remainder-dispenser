@@ -13,6 +13,28 @@ import heroPill from "@/assets/hero-pill.png";
 
 export const Route = createFileRoute("/")({
   component: Index,
+  head: () => ({
+    meta: [
+      { title: "MedMinder — Smart Medicine Reminder & Dispenser" },
+      {
+        name: "description",
+        content:
+          "MedMinder pairs a smart pill dispenser with a simple app: dose reminders, loud missed-dose alarms, stock tracking and caregiver alerts.",
+      },
+      { property: "og:title", content: "MedMinder — Smart Medicine Reminder & Dispenser" },
+      {
+        property: "og:description",
+        content:
+          "MedMinder pairs a smart pill dispenser with a simple app: dose reminders, loud missed-dose alarms, stock tracking and caregiver alerts.",
+      },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://dispense.lovable.app/" },
+      { property: "og:image", content: "https://dispense.lovable.app/og-image.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://dispense.lovable.app/og-image.png" },
+    ],
+    links: [{ rel: "canonical", href: "https://dispense.lovable.app/" }],
+  }),
 });
 
 function Index() {
