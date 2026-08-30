@@ -72,7 +72,7 @@ function Index() {
           </p>
         ) : (
           filtered.map((med, i) => (
-            <MedCard key={med.id} med={med} onToggle={toggleTaken} index={i} />
+            <MedCard key={med.id} med={med} onToggle={toggleTaken} onRemove={removeMedication} index={i} />
           ))
         )}
       </div>
