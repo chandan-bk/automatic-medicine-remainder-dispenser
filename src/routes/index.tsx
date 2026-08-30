@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { medications, toggleTaken, restock } = useMedications();
+  const { medications, toggleTaken, restock, removeMedication } = useMedications();
   const [filter, setFilter] = useState<TimeSlot | "all">("all");
 
   const filtered =
@@ -72,7 +72,7 @@ function Index() {
           </p>
         ) : (
           filtered.map((med, i) => (
-            <MedCard key={med.id} med={med} onToggle={toggleTaken} index={i} />
+            <MedCard key={med.id} med={med} onToggle={toggleTaken} onRemove={removeMedication} index={i} />
           ))
         )}
       </div>

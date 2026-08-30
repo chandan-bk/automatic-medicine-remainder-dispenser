@@ -1,4 +1,5 @@
-import { Check, Clock, Pill, PackageOpen } from "lucide-react";
+import { Check, Clock, Pill, PackageOpen, Trash2 } from "lucide-react";
+import { useState } from "react";
 import type { Medication } from "@/lib/med-store";
 import { useCare } from "@/lib/care-store";
 import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
@@ -6,12 +7,14 @@ import { useCaregiverAlert } from "@/hooks/use-caregiver-alert";
 interface MedCardProps {
   med: Medication;
   onToggle: (id: string) => void;
+  onRemove?: (id: string) => void;
   index: number;
 }
 
-export function MedCard({ med, onToggle, index }: MedCardProps) {
+export function MedCard({ med, onToggle, onRemove, index }: MedCardProps) {
   const { refillThreshold } = useCare();
   const { logAndNotify } = useCaregiverAlert();
+  const [confirming, setConfirming] = useState(false);
   const low = med.stock <= refillThreshold;
   const out = med.stock === 0;
   return (
@@ -50,6 +53,41 @@ export function MedCard({ med, onToggle, index }: MedCardProps) {
             <PackageOpen size={10} />
             {med.stock} left
           </span>
+          {onRemove && !confirming && (
+            <button
+              onClick={(e) => {
+                e.stopPropagation();
+                setConfirming(true);
+              }}
+              className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-muted-foreground underline-offset-2 hover:text-destructive hover:underline"
+              title="Remove medication"
+            >
+              <Trash2 size={10} />
+              Remove
+            </button>
+          )}
+          {onRemove && confirming && (
+            <span className="inline-flex items-center gap-1.5">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onRemove(med.id);
+                }}
+                className="rounded-full bg-destructive px-2 py-0.5 text-[10px] font-semibold text-destructive-foreground"
+              >
+                Confirm remove
+              </button>
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setConfirming(false);
+                }}
+                className="text-[10px] font-semibold text-muted-foreground underline-offset-2 hover:underline"
+              >
+                Cancel
+              </button>
+            </span>
+          )}
           {low && !out && (
             <button
               onClick={(e) => {
