@@ -16,7 +16,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Index() {
-  const { medications, toggleTaken, restock } = useMedications();
+  const { medications, toggleTaken, restock, removeMedication } = useMedications();
   const [filter, setFilter] = useState<TimeSlot | "all">("all");
 
   const filtered =
