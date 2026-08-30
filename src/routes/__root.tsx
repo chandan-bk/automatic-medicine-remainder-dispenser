@@ -38,12 +38,10 @@ export const Route = createRootRoute({
       { property: "og:title", content: "MedMinder — Smart Medicine Reminder" },
       { property: "og:description", content: "Your smart companion for medication reminders and adherence tracking" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@SparkEngine" },
       { name: "twitter:title", content: "MedMinder — Smart Medicine Reminder" },
       { name: "twitter:description", content: "Your smart companion for medication reminders and adherence tracking" },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7cf4d7f9-1076-4bb9-b98f-bc877283ed90" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/7cf4d7f9-1076-4bb9-b98f-bc877283ed90" },
     ],
     links: [
       {
