@@ -68,8 +68,8 @@ const setState = (patch: Partial<State>) => {
   emit();
 };
 
-const DEMO_MEDS_KEY = "medminder.demo.medications";
-const DEMO_TAKEN_KEY = "medminder.demo.takenToday";
+const DEMO_MEDS_KEY = "tablettime.demo.medications";
+const DEMO_TAKEN_KEY = "tablettime.demo.takenToday";
 
 const DEFAULT_DEMO_MEDS: Medication[] = [
   {

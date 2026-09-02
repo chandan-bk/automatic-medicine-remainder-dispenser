@@ -7,7 +7,7 @@ export const Route = createFileRoute("/simulator")({
   component: SimulatorPage,
   head: () => ({
     meta: [
-      { title: "Live Prototype Simulator — MedMinder" },
+      { title: "Live Prototype Simulator — TabletTime" },
       {
         name: "description",
         content: "Interactive simulation of the ESP32 medicine dispenser synced with the mobile app.",
@@ -52,7 +52,7 @@ function SimulatorPage() {
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           A fully interactive simulation of the ESP32-based pill dispenser working hand-in-hand
-          with the MedMinder phone app. Press <span className="font-semibold">Dispense</span> on
+          with the TabletTime phone app. Press <span className="font-semibold">Dispense</span> on
           either side — watch the disc rotate, LED light up, buzzer sound, LCD update, and the
           phone receive the event over Wi-Fi in real time.
         </p>
@@ -63,7 +63,7 @@ function SimulatorPage() {
         <HardwareSimulator />
         <div className="flex flex-col items-center gap-3">
           <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            ↔ Live sync · MedMinder phone app
+            ↔ Live sync · TabletTime phone app
           </p>
           <PhoneSimView />
           <p className="max-w-xs text-center text-[11px] text-muted-foreground">

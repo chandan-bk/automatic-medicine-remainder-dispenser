@@ -32,15 +32,15 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "MedMinder — Smart Medicine Reminder" },
+      { title: "TabletTime — Smart Medicine Reminder" },
       { name: "description", content: "Your smart companion for medication reminders and adherence tracking" },
       { name: "author", content: "Spark Engine" },
-      { property: "og:title", content: "MedMinder — Smart Medicine Reminder" },
+      { property: "og:title", content: "TabletTime — Smart Medicine Reminder" },
       { property: "og:description", content: "Your smart companion for medication reminders and adherence tracking" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@SparkEngine" },
-      { name: "twitter:title", content: "MedMinder — Smart Medicine Reminder" },
+      { name: "twitter:title", content: "TabletTime — Smart Medicine Reminder" },
       { name: "twitter:description", content: "Your smart companion for medication reminders and adherence tracking" },
     ],
     links: [

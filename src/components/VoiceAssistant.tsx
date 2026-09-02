@@ -243,7 +243,7 @@ export function VoiceAssistant({ medications }: { medications: Medication[] }) {
               <Volume2 size={18} />
             </div>
             <div>
-              <p className="text-sm font-bold text-foreground">MedMinder Assistant</p>
+              <p className="text-sm font-bold text-foreground">TabletTime Assistant</p>
               <p className="text-[11px] text-muted-foreground">{statusLabel}</p>
             </div>
           </div>
