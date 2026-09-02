@@ -18,7 +18,7 @@ export function PhoneSimView() {
         {/* Top status */}
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-[10px] text-muted-foreground">MedMinder · live</p>
+            <p className="text-[10px] text-muted-foreground">TabletTime · live</p>
             <p className="text-base font-bold text-foreground">Today's Doses</p>
           </div>
           <div className="flex items-center gap-2">

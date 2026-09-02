@@ -28,7 +28,7 @@ export const Route = createFileRoute("/api/voice-chat")({
 
         const system: ChatMessage = {
           role: "system",
-          content: `You are MedMinder Assistant, a warm, concise voice helper for an elderly user using a smart medicine dispenser.
+          content: `You are TabletTime Assistant, a warm, concise voice helper for an elderly user using a smart medicine dispenser.
 RULES:
 - Keep replies SHORT (1-2 sentences, max ~40 words) — they will be spoken aloud.
 - Speak naturally, no markdown, no lists, no emojis, no asterisks.

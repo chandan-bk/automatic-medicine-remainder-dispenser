@@ -15,17 +15,17 @@ export const Route = createFileRoute("/")({
   component: Index,
   head: () => ({
     meta: [
-      { title: "MedMinder — Smart Medicine Reminder & Dispenser" },
+      { title: "TabletTime — Smart Medicine Reminder & Dispenser" },
       {
         name: "description",
         content:
-          "MedMinder pairs a smart pill dispenser with a simple app: dose reminders, loud missed-dose alarms, stock tracking and caregiver alerts.",
+          "TabletTime pairs a smart pill dispenser with a simple app: dose reminders, loud missed-dose alarms, stock tracking and caregiver alerts.",
       },
-      { property: "og:title", content: "MedMinder — Smart Medicine Reminder & Dispenser" },
+      { property: "og:title", content: "TabletTime — Smart Medicine Reminder & Dispenser" },
       {
         property: "og:description",
         content:
-          "MedMinder pairs a smart pill dispenser with a simple app: dose reminders, loud missed-dose alarms, stock tracking and caregiver alerts.",
+          "TabletTime pairs a smart pill dispenser with a simple app: dose reminders, loud missed-dose alarms, stock tracking and caregiver alerts.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: "https://dispense.lovable.app/" },

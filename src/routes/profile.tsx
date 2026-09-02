@@ -46,7 +46,7 @@ function ProfilePage() {
         <h1 className="mt-3 text-lg font-bold text-foreground">
           {user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Patient"}
         </h1>
-        <p className="text-xs text-muted-foreground">{user?.email || "MedMinder"}</p>
+        <p className="text-xs text-muted-foreground">{user?.email || "TabletTime"}</p>
       </div>
 
       {/* Menus */}

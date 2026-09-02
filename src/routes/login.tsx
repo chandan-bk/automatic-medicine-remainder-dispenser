@@ -72,10 +72,10 @@ function LoginPage() {
     <div className="flex min-h-screen flex-col bg-background px-6 pb-10 pt-10">
       <div className="flex flex-col items-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
-          <img src={heroPill} alt="MedMinder" width={44} height={44} />
+          <img src={heroPill} alt="TabletTime" width={44} height={44} />
         </div>
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-foreground">
-          MedMinder
+          TabletTime
         </h1>
         <p className="mt-1 text-xs text-muted-foreground">
           Smart Medicine Reminder &amp; Adherence

@@ -36,7 +36,7 @@ export const sendCaregiverAlert = createServerFn({ method: "POST" })
     <p>Hi ${data.caregiverName || "there"},</p>
     <p>${data.message}</p>
     <p style="margin-top:24px;font-size:12px;color:#6b7280;">
-      Sent by MedMinder · Smart Medicine Reminder
+      Sent by TabletTime · Smart Medicine Reminder
     </p>
   </body>
 </html>`;

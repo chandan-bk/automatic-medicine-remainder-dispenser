@@ -26,9 +26,9 @@ type State = {
   alerts: AlertLog[];
 };
 
-const ALERTS_KEY = "medminder.alerts.v1";
-const DEMO_CAREGIVER_KEY = "medminder.demo.caregiver";
-const DEMO_THRESHOLD_KEY = "medminder.demo.threshold";
+const ALERTS_KEY = "tablettime.alerts.v1";
+const DEMO_CAREGIVER_KEY = "tablettime.demo.caregiver";
+const DEMO_THRESHOLD_KEY = "tablettime.demo.threshold";
 const defaultCaregiver: Caregiver = { name: "", email: "", phone: "" };
 
 function loadAlerts(): AlertLog[] {

@@ -50,7 +50,7 @@ let state: DispenserState = {
   activeCompartment: 0,
   buzzer: false,
   led: { 1: false, 2: false, 3: false, 4: false },
-  lcd: { line1: "MedMinder Ready", line2: "Wi-Fi: connected" },
+  lcd: { line1: "TabletTime Ready", line2: "Wi-Fi: connected" },
   lastSync: Date.now(),
   events: [
     { id: evtId++, ts: Date.now(), kind: "ok", msg: "Boot OK · ESP32 online" },
@@ -116,7 +116,7 @@ export const dispenser = {
     const wifi = !state.wifi;
     setState({ wifi });
     log(wifi ? "ok" : "warn", wifi ? "Wi-Fi reconnected" : "Wi-Fi disconnected");
-    setState({ lcd: { line1: "MedMinder", line2: wifi ? "Wi-Fi: connected" : "Wi-Fi: OFFLINE" } });
+    setState({ lcd: { line1: "TabletTime", line2: wifi ? "Wi-Fi: connected" : "Wi-Fi: OFFLINE" } });
   },
 
   // Simulate the hardware rotating the disc to compartment, lighting LED,
@@ -179,7 +179,7 @@ export const dispenser = {
     log("ok", `✓ ${med.name} confirmed taken · synced to cloud`);
     setTimeout(() => {
       if (!state.pendingMedId)
-        setState({ lcd: { line1: "MedMinder Ready", line2: "Wi-Fi: connected" } });
+        setState({ lcd: { line1: "TabletTime Ready", line2: "Wi-Fi: connected" } });
     }, 2500);
   },
 
@@ -223,7 +223,7 @@ export const dispenser = {
       activeCompartment: 0,
       buzzer: false,
       led: { 1: false, 2: false, 3: false, 4: false },
-      lcd: { line1: "MedMinder Ready", line2: "Wi-Fi: connected" },
+      lcd: { line1: "TabletTime Ready", line2: "Wi-Fi: connected" },
       pendingMedId: null,
     });
     log("info", "System reset");
