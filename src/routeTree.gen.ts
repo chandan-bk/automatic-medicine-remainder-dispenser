@@ -16,7 +16,6 @@ import { Route as HistoryRouteImport } from './routes/history'
 import { Route as AddRouteImport } from './routes/add'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiVoiceChatRouteImport } from './routes/api/voice-chat'
-import { Route as ApiPublicTestRefillEmailRouteImport } from './routes/api/public/test-refill-email'
 
 const SimulatorRoute = SimulatorRouteImport.update({
   id: '/simulator',
@@ -53,12 +52,6 @@ const ApiVoiceChatRoute = ApiVoiceChatRouteImport.update({
   path: '/api/voice-chat',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicTestRefillEmailRoute =
-  ApiPublicTestRefillEmailRouteImport.update({
-    id: '/api/public/test-refill-email',
-    path: '/api/public/test-refill-email',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,7 +61,6 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/simulator': typeof SimulatorRoute
   '/api/voice-chat': typeof ApiVoiceChatRoute
-  '/api/public/test-refill-email': typeof ApiPublicTestRefillEmailRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,7 +70,6 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/simulator': typeof SimulatorRoute
   '/api/voice-chat': typeof ApiVoiceChatRoute
-  '/api/public/test-refill-email': typeof ApiPublicTestRefillEmailRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,7 +80,6 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/simulator': typeof SimulatorRoute
   '/api/voice-chat': typeof ApiVoiceChatRoute
-  '/api/public/test-refill-email': typeof ApiPublicTestRefillEmailRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,7 +91,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/simulator'
     | '/api/voice-chat'
-    | '/api/public/test-refill-email'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,7 +100,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/simulator'
     | '/api/voice-chat'
-    | '/api/public/test-refill-email'
   id:
     | '__root__'
     | '/'
@@ -121,7 +109,6 @@ export interface FileRouteTypes {
     | '/profile'
     | '/simulator'
     | '/api/voice-chat'
-    | '/api/public/test-refill-email'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,7 +119,6 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   SimulatorRoute: typeof SimulatorRoute
   ApiVoiceChatRoute: typeof ApiVoiceChatRoute
-  ApiPublicTestRefillEmailRoute: typeof ApiPublicTestRefillEmailRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -186,13 +172,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiVoiceChatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/test-refill-email': {
-      id: '/api/public/test-refill-email'
-      path: '/api/public/test-refill-email'
-      fullPath: '/api/public/test-refill-email'
-      preLoaderRoute: typeof ApiPublicTestRefillEmailRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -204,7 +183,6 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   SimulatorRoute: SimulatorRoute,
   ApiVoiceChatRoute: ApiVoiceChatRoute,
-  ApiPublicTestRefillEmailRoute: ApiPublicTestRefillEmailRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
